@@ -1,21 +1,12 @@
-# Progress
+# Progress · 14 December 2026
 
-Mission active. Audit and architectural selection complete. Baseline 834a147. Core, provider, UI and outbox work in progress under backend/, web/, public/ and scripts/. Contracts in docs/API.md and docs/INTELLIGENCE_API.md.
-Verified git status, git ls-files and targeted original source audit. No product tests yet. Docker was stopped at discovery. No authorized production environment identified.
-Next action is to implement the offline shell, integrate contracts, then run API, browser, security and deployment checks. See IMPLEMENTATION_PLAN.md for remaining gates.
+**Local release verified.** Application checkpoint 71d33c3 on main. The final documentation commit follows it. Use git log -1 --oneline for the report revision. The original source is 834a147. No external push or public deployment.
 
-## Integration checkpoint
+- Completed the source audit, architecture, two database migrations, authenticated operations, weather and routing integration, CPU inference, responsive PWA, outbox, tests, backup tooling, Docker, CI configuration, review fixes and visual evidence.
+- The Windows service was started at http://127.0.0.1:8000. Its database is separate from test accounts and the Compose review volume. Isolated review containers were stopped after checks.
+- Last successful gates included python -m pytest -q, ruff check backend scripts tests, ruff format --check backend scripts tests, npm run lint, npm run typecheck, npm test, npm run build, npm run e2e, live provider probing, start.ps1 and docker compose up -d --build --wait in development and production configurations.
+- 46 Python, 11 component and 8 local browser tests passed. The additional live browser case passed in the 9-test integrated run. Final local rerun confirmed retries when storage is denied. No known outstanding application test failure. Intermittent DNS affected live checks and later advisory refreshes. See VERIFICATION.md.
+- Independent review fixes include per-report locking, separated photo retries, original record version checks, independent capacity freshness, protected database paths and restricted browser storage behavior.
+- No ongoing implementation task. Remaining external work is described in BLOCKERS.md. Before a production pilot, verify the operator roster, approve data providers, establish a TLS host with protected storage, refresh advisories, test physical devices and conduct a supervised rehearsal. Do not deploy without authorization.
 
-Checkpoint e7a2eab established the audit and contracts. The backend, model download, outbox, offline shell builder, container configuration, Windows launcher and recovery tooling are implemented. UI sections and browser tests are being integrated. Docker Desktop started and base images pulled.
-Verified migration replay, 16 core tests, 17 intelligence tests, 2 backup checks and live provider probes. Python runtime and npm dependency checks passed. No unresolved product test failures at this checkpoint. See scripts/measure.py and scripts/probe_providers.py.
-Next action is production browser verification, container startup, independent review and final verification.
-
-## Review follow-up
-
-Checkpoint 439e0fe saved backend and provider implementation. Six browser workflows passed including live provider calls and offline retry. Initial Playwright context and Escape focus errors were corrected. A subsequent two-test WCAG and three-width layout run passed. Independent review identified stale writes, delayed SOS during photo retry and database path exposure. Fixes and migration 002 are in the working tree. After interruption, the first regression run had 39 passes and 3 assertions still targeting the schema 1 timestamps. Updated those assertions for separate capacity freshness and added stale transition and storage path regression cases.
-Next run pytest, complete the client component tests, exercise a blocked attachment alongside SOS and repeat all browser, deployment and security checks.
-
-## System verification
-
-Checkpoint 5c47235 integrated the UI, outbox and stale-edit protection. Verified 46 Python tests, 11 component tests, all 8 deterministic Chromium tests, signed-in screenshots at 1440, 820 and 390 pixels, lint and type checking. Browser flows cover triage to resolution, nearby search, closure publication, offline retry, account switch and delayed photo handling. Windows launcher runs on 127.0.0.1:8000. Docker build and restart passed with schema 2. Updated providers to retry transient route failures once after the throttle interval. Latest optional live run encountered DNS failure after a previous success. Python advisory data was available on first run but a later refresh encountered the same DNS problem.
-Next action is final evidence review, deployment notes, independent follow-up and checkpoint.
+Read FINAL_REPORT.md for the acceptance matrix, GALLERY.html for visual evidence and DEPLOYMENT.md for recovery and maintenance.
