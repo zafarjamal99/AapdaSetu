@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${AAPDA_PORT:-8000}:8000"
+    environment:
+      AAPDA_ENV: ${AAPDA_ENV:-development}
+      AAPDA_ORIGIN: ${AAPDA_ORIGIN:-}
+      AAPDA_DB: /data/aapda.sqlite3
+      AAPDA_WEATHER_URL:
+      AAPDA_FLOOD_URL:
+      AAPDA_OSRM_URL:
+    volumes:
+      - records:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 2g
+    pids_limit: 256
+volumes:
+  records:

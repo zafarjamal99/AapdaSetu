@@ -1,0 +1,7 @@
+# Run at the host edge with an authorized hostname and inbound TLS configured.
+{$AAPDA_HOST} {
+    request_body {
+        max_size 6MiB
+    }
+    reverse_proxy 127.0.0.1:8000
+}
