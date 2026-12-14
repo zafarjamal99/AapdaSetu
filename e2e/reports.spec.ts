@@ -89,7 +89,7 @@ test("offline reload, queued SOS with photo, reconnect and single receipt", asyn
 test("lost response, account switch and safe retry retain a single database row", async ({
   browser,
 }) => {
-  const page = await account(browser, "original");
+  const page = await account(browser, "original", "citizen", "block");
   await page.route("**/api/incidents", async (route) => {
     if (route.request().method() !== "POST") return route.continue();
     const result = await route.fetch();
@@ -121,8 +121,10 @@ test("lost response, account switch and safe retry retain a single database row"
   await page.close();
 });
 
-test("a pending photo never blocks another SOS", async ({ browser }) => {
-  const page = await account(browser, "slow-photo");
+test("a pending photo cannot block SOS and denied storage permits online reporting", async ({
+  browser,
+}) => {
+  const page = await account(browser, "slow-photo", "citizen", "block");
   let resume!: () => void;
   const gate = new Promise<void>((resolve) => {
     resume = resolve;
@@ -153,5 +155,30 @@ test("a pending photo never blocks another SOS", async ({ browser }) => {
       (await reports(page)).some((r: { has_image: boolean }) => r.has_image),
     )
     .toBe(true);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", {
+      get() {
+        throw new DOMException("unavailable", "SecurityError");
+      },
+    });
+  });
+  await page.reload();
+  await expect(page.getByText(/Device storage unavailable/)).toBeVisible();
+  await page.route("**/api/incidents", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await report(page, "No device storage", true);
+  await expect(page.getByText(/Some items are only in memory/)).toBeVisible();
+  await page.unroute("**/api/incidents");
+  await hit(page, "Retry sync");
+  await expect(record(page, "No device storage")).toHaveCount(1);
+  await expect(page.getByText(/1 pending/)).toHaveCount(0);
+  await page.context().setOffline(true);
+  await hit(page, "SOS");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Latitude").fill("20.3");
+  await dialog.getByLabel("Longitude").fill("85.82");
+  await hit(dialog, "Send SOS");
+  await expect(dialog.getByRole("alert")).toContainText("not sent or saved");
   await page.close();
 });

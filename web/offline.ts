@@ -15,6 +15,7 @@ type Receipt = {
   queued: boolean;
   incident?: Incident;
   attachmentPending?: boolean;
+  memoryOnly?: boolean;
 };
 const accountKey = "aapda.offline-user";
 const changed = () => window.dispatchEvent(new Event("outboxchanged"));
@@ -79,10 +80,28 @@ function store<T>(
     };
   });
 }
-const list = async (owner: number): Promise<Pending[]> =>
-  store("readonly", (s) => s.index("owner").getAll(owner));
-const save = (item: Pending) => store("readwrite", (s) => s.put(item));
-const remove = (key: string) => store("readwrite", (s) => s.delete(key));
+// Some profiles forbid IndexedDB or run out of storage. Still allow an online
+// report. Keep its UUID stable on retries while this tab is alive.
+const volatile = new Map<string, Pending>();
+async function list(owner: number): Promise<Pending[]> {
+  const local = [...volatile.values()].filter((i) => i.owner === owner);
+  try {
+    const stored: Pending[] = await store("readonly", (s) =>
+      s.index("owner").getAll(owner),
+    );
+    return stored.concat(local);
+  } catch {
+    if (!local.length) throw new Error(storageError);
+    return local;
+  }
+}
+async function save(item: Pending) {
+  if (volatile.has(item.key)) volatile.set(item.key, item);
+  else await store("readwrite", (s) => s.put(item));
+}
+async function remove(key: string) {
+  if (!volatile.delete(key)) await store("readwrite", (s) => s.delete(key));
+}
 const storageError =
   "Device storage unavailable. Check free space and site permissions.";
 const permanent = (err: unknown) =>
@@ -171,9 +190,8 @@ async function send(item: Pending, initial = false): Promise<Receipt> {
 // resurrect records that a second tab already acknowledged and removed.
 async function replay(key: string, photo: boolean) {
   return exclusive(key, async () => {
-    const current: Pending | undefined = await store("readonly", (s) =>
-      s.get(key),
-    );
+    const current: Pending | undefined =
+      volatile.get(key) ?? (await store("readonly", (s) => s.get(key)));
     if (current && !current.rejected && Boolean(current.receipt) === photo)
       await send(current);
   });
@@ -198,18 +216,21 @@ export async function submitReport(
     try {
       await save(item);
     } catch {
-      throw new Error(storageError + " Report was not sent.");
+      if (!navigator.onLine)
+        throw new Error(storageError + " Report was not sent or saved.");
+      volatile.set(key, item);
     }
     changed();
     return navigator.onLine ? send(item, true) : { queued: true };
   });
   if (result.attachmentPending) void replay(key, true).catch(changed);
-  return result;
+  return { ...result, memoryOnly: volatile.has(key) };
 }
 
 export function useQueue(owner: number) {
   const [online, setOnline] = useState(navigator.onLine);
   const [pending, setPending] = useState(0);
+  const [memoryOnly, setMemoryOnly] = useState(false);
   const [rejected, setRejected] = useState<string[]>([]);
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState("");
@@ -217,9 +238,13 @@ export function useQueue(owner: number) {
     if (!owner) return;
     try {
       const items = await list(owner);
+      setMemoryOnly(items.some((i) => volatile.has(i.key)));
       setPending(items.length);
       setRejected(items.flatMap((i) => (i.rejected ? [i.rejected] : [])));
     } catch {
+      setPending(0);
+      setMemoryOnly(false);
+      setRejected([]);
       setError(storageError);
     }
   }, [owner]);
@@ -298,6 +323,7 @@ export function useQueue(owner: number) {
   return {
     online,
     pending,
+    memoryOnly,
     rejected: rejected.length,
     syncing,
     error: rejected[0] || error || installError,

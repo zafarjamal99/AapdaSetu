@@ -91,7 +91,9 @@ export function Report({
               );
               data.tell(
                 receipt.queued
-                  ? "Saved on this device. Receipt unconfirmed. Keep the app open when online to sync."
+                  ? receipt.memoryOnly
+                    ? "Receipt unconfirmed. This report is only in memory. Keep this tab open to retry."
+                    : "Saved on this device. Receipt unconfirmed. Keep the app open when online to sync."
                   : "Report #" +
                       receipt.incident?.id +
                       " received by AapdaSetu." +
@@ -176,7 +178,7 @@ export function Report({
             </label>
             <small>
               Optional JPEG or PNG up to 5 MiB and 16 MP. Pending reports and
-              photos stay on this device until synced.
+              photos may remain on this device until synced.
             </small>
           </>
         )}
