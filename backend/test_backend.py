@@ -1,63 +1,251 @@
-"""
-==========================================================================
-AEGIS-MESH BACKEND AUTOMATED UNIT TESTS
-==========================================================================
+"""Regression tests using isolated on-disk databases and real cookie sessions.
+
+Replaces the original gateway test's static ONLINE, seeded data, fake mAP and
+solver/mesh success assertions. Provider-specific tests are in test_intelligence.
 """
 
-import sys
-import os
 import json
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
 
-from app.api.endpoints import handle_api_request
+from backend.app.config import Config
+from backend.app.db import migrate
+from backend.app.security import token_hash
+from backend.main import create_app
+from backend.testing import (
+    HEADERS,
+    HOSPITAL,
+    PASSWORD,
+    POSITION,
+    VEHICLE,
+    credentials,
+    expect,
+    report,
+)
 
-def test_all_endpoints():
-    print("⚡ [TEST-SUITE] Running AEGIS-MESH Backend Integration Tests...\n")
-    
-    # 1. Health Check
-    res1 = handle_api_request("/api/v1/system/health")
-    assert res1["status"] == "ONLINE", "Health check failed"
-    print("✅ PASS: /api/v1/system/health ->", res1)
 
-    # 2. Get Incidents
-    res2 = handle_api_request("/api/v1/incidents", method="GET")
-    assert res2["count"] > 0, "No incidents returned"
-    print(f"✅ PASS: /api/v1/incidents -> {res2['count']} incidents loaded.")
+def test_health_openapi_and_no_seed_data(server, conn, actor):
+    assert expect(server.get("/api/health")) == {"status": "ok", "schema": 1, "database": "ok"}
+    assert "/api/incidents" in expect(server.get("/openapi.json"))["paths"]
+    assert "/api/incidents" in server.get("/docs").text
+    client = actor("new")
+    for path in ("incidents", "hospitals"):
+        assert expect(client.get("/api/" + path)) == []
+    for path in ("v1/mesh/topology", "v1/system/health", "v1/vision/analyze", "v1/routing/solver"):
+        assert server.get("/api/" + path).status_code == 404
+    conn.execute("ALTER TABLE users RENAME TO missing_users")
+    expect(server.get("/api/health"), 503)
 
-    # 3. Ingest SOS Mesh Distress Packet
-    res3 = handle_api_request("/api/v1/incidents/ingest", method="POST", payload={
-        "type": "Airlift Needed - Submerged Roof",
-        "details": "4 victims, device battery 12%",
-        "lat": 20.2961,
-        "lng": 85.8245
-    })
-    assert res3["status"] == "INGESTED_SUCCESSFULLY", "Ingestion failed"
-    print("✅ PASS: /api/v1/incidents/ingest ->", res3["incident"]["id"], "Ingested successfully.")
 
-    # 4. Vision Engine YOLOv8 Detection Pass
-    res4 = handle_api_request("/api/v1/vision/analyze", method="POST", payload={
-        "feed_id": "drone_alpha",
-        "conf_threshold": 0.45
-    })
-    assert len(res4["detections"]) > 0, "Vision detections empty"
-    print(f"✅ PASS: /api/v1/vision/analyze -> {len(res4['detections'])} objects detected (mAP {res4['mAP_score']}%).")
+def test_migrations_restart_and_forward_version_guard(server, conn):
+    expect(server.post("/api/register", json=credentials("owner")), 201)
+    original = expect(server.post("/api/incidents", json=report(sos=True)))
+    with TestClient(create_app(), headers=HEADERS) as restarted:
+        expect(restarted.post("/api/login", json=credentials("owner")))
+        assert expect(restarted.get("/api/incidents")) == [original]
+    conn.execute("PRAGMA user_version=9999")
+    with pytest.raises(RuntimeError):
+        migrate(server.app.state.settings.db)
 
-    # 5. Multi-Objective Resource Routing Solver Pass
-    res5 = handle_api_request("/api/v1/routing/solver", method="POST", payload={
-        "flood_depth_m": 1.8,
-        "bed_priority_weight": 0.75,
-        "storm_risk_factor": 3.0
-    })
-    assert res5["delay_reduction_pct"] > 35, "Routing solver efficiency too low"
-    print(f"✅ PASS: /api/v1/routing/solver -> Delay reduction: {res5['delay_reduction_pct']}% ({res5['naive_avg_mins']} mins -> {res5['solver_avg_mins']} mins).")
 
-    # 6. BLE Mesh Topology Query
-    res6 = handle_api_request("/api/v1/mesh/topology", method="GET")
-    assert res6["active_nodes_count"] == 5, "Mesh topology mismatch"
-    print(f"✅ PASS: /api/v1/mesh/topology -> {res6['active_nodes_count']} nodes active ({res6['delivery_success_pct']}% delivery success).")
+def test_opaque_session_login_logout_expiry(server, conn):
+    body = credentials("test")
+    expect(server.post("/api/login", json=body), 401)
+    registration = server.post("/api/register", json=body)
+    assert expect(registration, 201)["role"] == "citizen"
+    assert "HttpOnly" in registration.headers["set-cookie"]
+    assert "SameSite=strict" in registration.headers["set-cookie"]
+    assert registration.headers["cache-control"] == "no-store"
+    assert "frame-ancestors 'none'" in registration.headers["content-security-policy"]
+    first = server.cookies["aapda"]
+    assert conn.execute("SELECT digest FROM sessions").fetchone()[0] == token_hash(first)
+    assert conn.execute("SELECT password_hash FROM users").fetchone()[0].startswith("$argon2id$")
+    expect(server.post("/api/register", json=body), 409)
+    expect(server.post("/api/login", json={**body, "password": PASSWORD + "wrong"}), 401)
+    expect(server.post("/api/login", json=body))
+    second = server.cookies["aapda"]
+    assert first != second
+    assert conn.execute("SELECT count(*) FROM sessions").fetchone()[0] == 1
+    expect(server.post("/api/logout"))
+    assert not server.cookies
+    server.cookies.set("aapda", second)
+    expect(server.get("/api/me"), 401)
+    server.cookies.clear()
+    expect(server.post("/api/login", json=body))
+    conn.execute("UPDATE sessions SET expires_at=0")
+    expect(server.get("/api/me"), 401)
 
-    print("\n🎉 ALL 6 BACKEND INTEGRATION TESTS PASSED SUCCESSFULLY!")
 
-if __name__ == '__main__':
-    test_all_endpoints()
+def test_origin_host_and_header_protection(server):
+    client = TestClient(server.app)
+    for headers in (
+        {},
+        {**HEADERS, "origin": "https://untrusted.example"},
+        {**HEADERS, "sec-fetch-site": "cross-site"},
+    ):
+        expect(client.post("/api/register", json=credentials("x"), headers=headers), 403)
+    assert client.get("/api/health", headers={"host": "evil.example"}).status_code == 400
+    options = server.options("/api/register", headers={"origin": "https://untrusted.example"})
+    assert "access-control-allow-origin" not in options.headers
+    expect(
+        server.post(
+            "/api/register", json=credentials("x"), headers={"origin": "http://testserver"}
+        ),
+        201,
+    )
+    expect(server.post("/api/incidents", json=report(), headers={"X-Account-Id": "2"}), 403)
+    expect(server.get("/api/me", headers={"X-Account-Id": "2"}), 403)
+
+
+def test_production_config(monkeypatch, server, tmp_path):
+    monkeypatch.setenv("AAPDA_ENV", "production")
+    for invalid in (
+        "",
+        "http://ops.example.org",
+        "https://user@host",
+        "https://ops.example.org/path",
+    ):
+        monkeypatch.setenv("AAPDA_ORIGIN", invalid)
+        with pytest.raises(ValueError):
+            Config.read()
+    monkeypatch.setenv("AAPDA_ORIGIN", "https://ops.example.org")
+    monkeypatch.setattr("backend.main.ROOT", tmp_path)
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("Application")
+    (dist / "sw.js").write_text("// service worker")
+    (dist / "manifest.webmanifest").write_text("{}")
+    with TestClient(create_app(), base_url="https://ops.example.org", headers=HEADERS) as client:
+        r = client.post("/api/register", json=credentials("staff"))
+        assert r.status_code == 201
+        assert "__Host-aapda=" in r.headers["set-cookie"] and "Secure" in r.headers["set-cookie"]
+        assert "strict-transport-security" in r.headers
+        assert client.get("/").text == "Application"
+        assert "javascript" in client.get("/sw.js").headers["content-type"]
+        assert "manifest+json" in client.get("/manifest.webmanifest").headers["content-type"]
+        expect(client.get("/api/me"))
+
+
+def test_rate_limiting(server):
+    for _ in range(20):
+        expect(server.post("/api/register", json={}), 422)
+    result = server.post("/api/login", json={})
+    assert result.status_code == 429 and result.headers["retry-after"] == "60"
+    expect(server.get("/api/health"))
+
+
+def test_privilege_boundaries(actor, server):
+    for path in ("me", "incidents", "hospitals", "vehicles", "allocations", "users", "audit"):
+        expect(server.get("/api/" + path), 401)
+    for invalid in ({"role": "admin"}, {"password": "short"}, {"email": "bad"}):
+        result = server.post("/api/register", json={**credentials("invalid"), **invalid})
+        expect(result, 422)
+        assert PASSWORD not in result.text
+    user = actor("user")
+    for path in ("vehicles", "allocations", "users", "audit"):
+        expect(user.get("/api/" + path), 403)
+    expect(user.post("/api/vehicles", json=VEHICLE), 403)
+    expect(user.post("/api/hospitals", json=HOSPITAL), 403)
+    expect(user.patch("/api/users/1", json={"role": "admin"}), 403)
+    admin = actor("admin", "admin")
+    expect(admin.patch("/api/users/2", json={"role": "citizen"}), 403)
+    assert expect(admin.patch("/api/users/1", json={"role": "hospital"}))["role"] == "hospital"
+    expect(user.get("/api/me"), 401)
+    assert expect(user.post("/api/login", json=credentials("user")))["role"] == "hospital"
+    expect(user.post("/api/hospitals", json=HOSPITAL), 201)
+    expect(admin.patch("/api/users/1", json={"role": "citizen"}), 409)
+
+
+def test_incident_crud_access_and_validation(actor):
+    one, two = actor("one"), actor("two")
+    for invalid in (
+        {"lat": 91},
+        {"lng": 181},
+        {"lat": True},
+        {"severity": "red"},
+        {"people": "1"},
+        {"people": 0},
+        {"sos": 1},
+        {"title": "   "},
+        {"status": "resolved"},
+        {"client_id": "invalid"},
+    ):
+        expect(one.post("/api/incidents", json=report(**invalid)), 422)
+    title = "<script>' ); DROP TABLE incidents; --"
+    item = expect(one.post("/api/incidents", json=report(title=title)))
+    assert item["title"] == title
+    assert expect(two.get("/api/incidents")) == []
+    for suffix in ("", "/history", "/image"):
+        expect(two.get("/api/incidents/1" + suffix), 404)
+    expect(two.patch("/api/incidents/1", json={"title": "other"}), 404)
+    expect(two.delete("/api/incidents/1"), 404)
+    expect(one.patch("/api/incidents/1", json={"status": "acknowledged"}), 403)
+    expect(one.patch("/api/incidents/1", json={"title": None}), 422)
+    assert expect(one.patch("/api/incidents/1", json={"title": "Edited"}))["title"] == "Edited"
+    expect(one.delete("/api/incidents/1"))
+    assert expect(one.get("/api/incidents/1"))["status"] == "withdrawn"
+    expect(one.delete("/api/incidents/1"), 409)
+    assert [e["action"] for e in expect(one.get("/api/incidents/1/history"))] == [
+        "withdrawn",
+        "edited",
+        "reported",
+    ]
+
+
+def test_sos_idempotency_and_audit(actor, conn):
+    user = actor("owner")
+    other = actor("other")
+    operator = actor("operator", "rescue")
+    payload = report(sos=True, severity="low")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        replies = list(
+            pool.map(lambda _: expect(user.post("/api/incidents", json=payload)), range(4))
+        )
+    assert all(item["severity"] == "critical" and item["id"] == 1 for item in replies)
+    assert len(expect(operator.get("/api/incidents"))) == 1
+    expect(user.post("/api/incidents", json={**payload, "people": 3}), 409)
+    assert expect(other.post("/api/incidents", json=payload))["id"] == 2
+    expect(user.patch("/api/incidents/1", json={"severity": "low"}), 422)
+    expect(operator.patch("/api/incidents/1", json={"status": "resolved"}), 409)
+    expect(operator.patch("/api/incidents/1", json={"status": "acknowledged", "note": "Seen"}))
+    assert expect(user.post("/api/incidents", json=payload))["status"] == "acknowledged"
+    expect(user.delete("/api/incidents/1"), 409)
+    expect(operator.patch("/api/incidents/1", json={"status": "resolved"}))
+    events = expect(user.get("/api/incidents/1/history"))
+    assert [e["action"] for e in events] == ["resolved", "acknowledged", "reported"]
+    assert events[1]["changes"]["note"] == "Seen"
+    assert str(POSITION["lat"]) not in json.dumps(events)
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("DELETE FROM audit_log")
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("UPDATE audit_log SET action='edited'")
+
+
+def test_image_privacy_validation_and_retry(actor):
+    owner = actor("owner")
+    other = actor("other")
+    expect(owner.post("/api/incidents", json=report()))
+    path = "/api/incidents/1/image"
+    expect(owner.get(path), 404)
+    stream = BytesIO()
+    im = Image.new("RGB", (20, 20), "blue")
+    exif = Image.Exif()
+    exif[270] = "private"
+    im.save(stream, "PNG", exif=exif)
+    file = {"file": ("image.png", stream.getvalue(), "image/png")}
+    expect(other.post(path, files=file), 404)
+    for data, mime in ((b"<html>", "image/png"), (stream.getvalue(), "image/jpeg")):
+        expect(owner.post(path, files={"file": ("invalid", data, mime)}), 422)
+    expect(owner.post(path, files={"file": ("huge", b"x" * (5 * 1024**2 + 1), "image/png")}), 413)
+    expect(owner.post(path, content=b"x" * (6 * 1024**2 + 1)), 413)
+    for _ in range(2):
+        assert expect(owner.post(path, files=file))["has_image"]
+    r = owner.get(path)
+    assert r.headers["content-type"] == "image/jpeg" and b"private" not in r.content
+    expect(other.get(path), 404)
+    assert len(expect(owner.get("/api/incidents/1/history"))) == 2
