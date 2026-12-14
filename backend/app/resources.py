@@ -6,9 +6,9 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import Field, StrictBool
 
-from .db import audit, history, now, record, transaction, update
+from .db import audit, check_version, history, now, record, transaction, update
 from .planning import distance
-from .security import DB, AuditEvent, Payload, User, operator, require
+from .security import DB, AuditEvent, Payload, User, Versioned, operator, require
 
 router = APIRouter(prefix="/api")
 Name = Annotated[str, Field(min_length=1, max_length=100)]
@@ -33,7 +33,7 @@ class Hospital(Position):
     operator_id: Id | None = None
 
 
-class HospitalChanges(Payload):
+class HospitalChanges(Versioned):
     total_beds: Beds | None = None
     available_beds: Beds | None = None
     resources: Resources | None = None
@@ -47,10 +47,14 @@ class Vehicle(Payload):
     operator_id: Id | None = None
 
 
-class VehicleChanges(Payload):
+class VehicleChanges(Versioned):
     status: Literal["available", "unavailable"] | None = None
     capacity: Capacity | None = None
     operator_id: Id | None = None
+
+
+class LocationUpdate(Position, Versioned):
+    pass
 
 
 class HospitalRecord(Hospital):
@@ -58,6 +62,7 @@ class HospitalRecord(Hospital):
     operator_id: Id
     reserved_beds: Beds
     verified: bool
+    beds_updated_at: str
     updated_at: str
     distance_km: float | None = None
 
@@ -134,9 +139,10 @@ def add_hospital(body: Hospital, con: DB, user: User):
         if body.operator_id is not None:
             require(user, "admin")
             operator(con, owner, "hospital")
+        stamp = now()
         key = con.execute(
-            "INSERT INTO hospitals(name,operator_id,lat,lng,total_beds,available_beds,resources,updated_at) "
-            "VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO hospitals(name,operator_id,lat,lng,total_beds,available_beds,resources,updated_at,beds_updated_at) "
+            "VALUES (?,?,?,?,?,?,?,?,?)",
             (
                 body.name,
                 owner,
@@ -145,7 +151,8 @@ def add_hospital(body: Hospital, con: DB, user: User):
                 body.total_beds,
                 body.available_beds,
                 body.resources,
-                now(),
+                stamp,
+                stamp,
             ),
         ).lastrowid
         audit(
@@ -166,6 +173,7 @@ def amend_hospital(key: int, body: HospitalChanges, con: DB, user: User):
     with transaction(con):
         row = record(con, "hospitals", key)
         owns(user, row)
+        check_version(row, body.expected_updated_at)
         if "verified" in changes or "operator_id" in changes:
             require(user, "admin")
             if "operator_id" in changes:
@@ -175,7 +183,7 @@ def amend_hospital(key: int, body: HospitalChanges, con: DB, user: User):
         validate_beds({**row, **changes})
         # Only an explicit bed availability report refreshes its dispatch TTL.
         if "available_beds" in changes:
-            changes["updated_at"] = now()
+            changes["beds_updated_at"] = now()
         update(con, "hospitals", key, changes)
         audit(con, user["id"], "hospital", key, "updated", changes)
         return visible_hospital(record(con, "hospitals", key), user)
@@ -226,6 +234,7 @@ def amend_vehicle(key: int, body: VehicleChanges, con: DB, user: User):
     with transaction(con):
         row = record(con, "vehicles", key)
         owns(user, row)
+        check_version(row, body.expected_updated_at)
         if row["status"] not in {"available", "unavailable"}:
             raise HTTPException(409, "Complete the assigned mission before changing the vehicle.")
         if "operator_id" in changes:
@@ -246,16 +255,18 @@ def amend_vehicle(key: int, body: VehicleChanges, con: DB, user: User):
 
 
 @router.post("/vehicles/{key}/location", response_model=VehicleRecord)
-def report_position(key: int, body: Position, con: DB, user: User):
+def report_position(key: int, body: LocationUpdate, con: DB, user: User):
     require(user, "rescue")
     with transaction(con):
-        owns(user, record(con, "vehicles", key))
+        row = record(con, "vehicles", key)
+        owns(user, row)
+        check_version(row, body.expected_updated_at)
         timestamp = now()
         update(
             con,
             "vehicles",
             key,
-            {**body.model_dump(), "location_at": timestamp, "updated_at": timestamp},
+            {**body.changed(), "location_at": timestamp, "updated_at": timestamp},
         )
         audit(con, user["id"], "vehicle", key, "location_updated")
         return record(con, "vehicles", key)

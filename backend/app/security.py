@@ -27,8 +27,12 @@ hash_slots = BoundedSemaphore(4)
 class Payload(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, str_strip_whitespace=True)
 
+
+class Versioned(Payload):
+    expected_updated_at: str | None = Field(default=None, min_length=1, max_length=48)
+
     def changed(self):
-        values = self.model_dump(exclude_unset=True)
+        values = self.model_dump(exclude_unset=True, exclude={"expected_updated_at"})
         if not values or None in values.values():
             raise HTTPException(422, "Provide at least one change without null values.")
         return values

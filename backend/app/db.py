@@ -4,7 +4,7 @@ import json
 import sqlite3
 import time
 from contextlib import closing, contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import HTTPException, Request
@@ -113,11 +113,30 @@ def record(con, table, key):
     return dict(row)
 
 
+def check_version(row, expected):
+    """Compare the original edit timestamp inside the write transaction."""
+    if expected is not None and row["updated_at"] != expected:
+        raise HTTPException(
+            409,
+            "This record changed while you were editing. Refresh and review the latest details.",
+        )
+
+
 def update(con, table, key, values):
     """Column names must come from a typed schema with extra fields forbidden."""
     if table not in {"vehicles", "hospitals", "incidents"} or not all(
         k.isidentifier() for k in values
     ):
         raise ValueError("Invalid update")
+    if not con.in_transaction:
+        raise RuntimeError("Record updates require a transaction")
+    previous = con.execute(f"SELECT updated_at FROM {table} WHERE id=?", (key,)).fetchone()[0]
+    stamp = values.get("updated_at") or now()
+    if stamp <= previous:
+        # Multiple commits can share one OS clock tick, especially on Windows.
+        stamp = (datetime.fromisoformat(previous) + timedelta(microseconds=1)).isoformat(
+            timespec="microseconds"
+        )
+    values = {**values, "updated_at": stamp}
     assignments = ", ".join(f"{k}=?" for k in values)
     con.execute(f"UPDATE {table} SET {assignments} WHERE id=?", (*values.values(), key))

@@ -30,7 +30,7 @@ from backend.testing import (
 
 
 def test_health_openapi_and_no_seed_data(server, conn, actor):
-    assert expect(server.get("/api/health")) == {"status": "ok", "schema": 1, "database": "ok"}
+    assert expect(server.get("/api/health")) == {"status": "ok", "schema": 2, "database": "ok"}
     assert "/api/incidents" in expect(server.get("/openapi.json"))["paths"]
     assert "/api/incidents" in server.get("/docs").text
     client = actor("new")
@@ -240,7 +240,10 @@ def test_image_privacy_validation_and_retry(actor):
     file = {"file": ("image.png", stream.getvalue(), "image/png")}
     expect(other.post(path, files=file), 404)
     for data, mime in ((b"<html>", "image/png"), (stream.getvalue(), "image/jpeg")):
-        expect(owner.post(path, files={"file": ("invalid", data, mime)}), 422)
+        expect(owner.post(path, files={"file": ("invalid", data, mime)}), 415)
+    wide = BytesIO()
+    Image.new("RGB", (16385, 1)).save(wide, "PNG")
+    expect(owner.post(path, files={"file": ("wide.png", wide.getvalue(), "image/png")}), 413)
     expect(owner.post(path, files={"file": ("huge", b"x" * (5 * 1024**2 + 1), "image/png")}), 413)
     expect(owner.post(path, content=b"x" * (6 * 1024**2 + 1)), 413)
     for _ in range(2):

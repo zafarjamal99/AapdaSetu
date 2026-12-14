@@ -7,13 +7,13 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response, UploadFile
-from PIL import Image, ImageOps
 from pydantic import Field, StrictBool
 
-from .db import audit, history, now, record, transaction, update
+from .db import audit, check_version, history, now, record, transaction, update
+from .images import validated_image
 from .planning import assign, recommend, reserve
 from .resources import Capacity, Id, Latitude, Longitude, Position
-from .security import DB, AuditEvent, Payload, User, require
+from .security import DB, AuditEvent, Payload, User, Versioned, require
 
 router = APIRouter(prefix="/api")
 Title = Annotated[str, Field(min_length=1, max_length=120)]
@@ -38,7 +38,7 @@ class Report(Position):
     needs_beds: StrictBool = False
 
 
-class Changes(Payload):
+class Changes(Versioned):
     title: Title | None = None
     description: Description | None = None
     severity: Severity | None = None
@@ -70,7 +70,7 @@ class Recommendation(Payload):
     reason: str
 
 
-class Assignment(Payload):
+class Assignment(Versioned):
     vehicle_id: Id
     hospital_id: Id | None = None
     note: Note = ""
@@ -204,6 +204,7 @@ def amend(key: int, body: Changes, con: DB, user: User):
     changes = body.changed()
     with transaction(con):
         item = incident(key, con, user)
+        check_version(item, body.expected_updated_at)
         if "status" in changes:
             if changes.keys() - {"status", "note", "release_vehicle_id"}:
                 raise HTTPException(422, "Change the report and its status separately.")
@@ -247,7 +248,7 @@ def allocations(con: DB, user: User):
 @router.post("/incidents/{key}/assign", response_model=Incident)
 def dispatch(key: int, body: Assignment, con: DB, user: User):
     require(user, "admin", "rescue")
-    assign(con, user, key, body.vehicle_id, body.hospital_id, body.note)
+    assign(con, user, key, body.vehicle_id, body.hospital_id, body.note, body.expected_updated_at)
     return incident(key, con, user)
 
 
@@ -255,26 +256,15 @@ image_slots = BoundedSemaphore(2)
 
 
 def normalize(file):
-    raw = file.file.read(5 * 1024**2 + 1)
-    if len(raw) > 5 * 1024**2:
-        raise HTTPException(413, "The image exceeds 5 MiB.")
-    try:
-        with image_slots, Image.open(BytesIO(raw), formats=("JPEG", "PNG")) as im:
-            if (
-                file.content_type != Image.MIME.get(im.format)
-                or im.width * im.height > 16_000_000
-                or im.is_animated
-            ):
-                raise HTTPException(422, "Choose one still JPEG or PNG image up to 16 megapixels.")
-            image = ImageOps.exif_transpose(im).convert("RGB")
+    with image_slots:
+        raw = file.file.read(5 * 1024**2 + 1)
+        if len(raw) > 5 * 1024**2:
+            raise HTTPException(413, "The image exceeds 5 MiB.")
+        with validated_image(raw, file.content_type) as image:
             image.thumbnail((2560, 2560))
             output = BytesIO()
             image.save(output, "JPEG", quality=88)
             return output.getvalue()
-    except (ValueError, OverflowError, SyntaxError, OSError, Image.DecompressionBombError):
-        raise HTTPException(
-            422, "Image could not be decoded. Use a valid JPEG or PNG file."
-        ) from None
 
 
 def may_attach(item, user):

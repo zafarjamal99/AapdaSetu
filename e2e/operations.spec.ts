@@ -1,0 +1,96 @@
+import { test, expect } from "@playwright/test";
+import {
+  account,
+  button,
+  errors,
+  hit,
+  nav,
+  position,
+  record,
+  report,
+  shot,
+} from "./helpers";
+
+test.afterEach(() => expect(errors.splice(0)).toEqual([]));
+test("hospital verification, capacity, fleet position, allocation and mission lifecycle", async ({
+  browser,
+}) => {
+  const citizen = await account(browser, "resident");
+  await report(citizen, "Medical transport", false, false, true);
+  await expect(record(citizen, "Medical transport")).toBeVisible();
+  const hospital = await account(browser, "care", "hospital");
+  await nav(hospital, "Hospitals");
+  await hit(hospital, "Add hospital");
+  const modal = hospital.getByRole("dialog");
+  await modal.getByLabel("Hospital name").fill("Training hospital");
+  await modal.getByLabel("Total beds").fill("12");
+  await modal.getByLabel("Available beds").fill("3");
+  await position(modal);
+  await hit(modal, "Save hospital");
+  await expect(modal).toBeHidden();
+  await hit(hospital, "Edit capacity");
+  await modal.getByLabel("Available beds").fill("5");
+  await hit(modal, "Save changes");
+  await expect(modal).toBeHidden();
+  expect(await (await citizen.request.get("/api/hospitals")).json()).toEqual(
+    [],
+  );
+  const admin = await account(browser, "coordinator", "admin");
+  await nav(admin, "Hospitals");
+  await hit(admin, "Verify hospital");
+  await expect(button(admin, "Revoke verification")).toBeVisible();
+  expect(
+    await (await citizen.request.get("/api/hospitals")).json(),
+  ).toMatchObject([{ verified: true, available_beds: 5 }]);
+  await shot(admin, "hospital-review");
+  const rescue = await account(browser, "field", "rescue");
+  await nav(rescue, "Rescue fleet");
+  await hit(rescue, "Add vehicle");
+  const vehicle = rescue.getByRole("dialog");
+  await vehicle.getByLabel("Vehicle name").fill("Training van");
+  await vehicle.getByLabel("Capacity").fill("4");
+  await hit(vehicle, "Save vehicle");
+  await expect(vehicle).toBeHidden();
+  await hit(rescue, "Share location");
+  await expect(rescue.getByText(/Position updated once/)).toBeVisible();
+  await hit(rescue, "Mark available");
+  await expect(button(rescue, "Mark unavailable")).toBeVisible();
+  await shot(rescue, "vehicle");
+  await hit(admin, "Refresh records");
+  await nav(admin, "Incidents");
+  await record(admin, "Medical transport").click();
+  await hit(admin, "Acknowledge");
+  await hit(admin, "Open dispatch");
+  await expect(admin.getByText(/nearest eligible vehicle/i)).toBeVisible();
+  await shot(admin, "allocation");
+  await hit(admin, "Assign");
+  const assignment = admin.getByRole("dialog");
+  await expect(assignment.locator("select[name=vehicle]")).not.toHaveValue("");
+  await expect(assignment.locator("select[name=center]")).not.toHaveValue("");
+  await hit(assignment, "Confirm assignment");
+  await expect(assignment).toBeHidden();
+  const beds = async () =>
+    (await (await hospital.request.get("/api/hospitals")).json())[0]
+      .reserved_beds;
+  expect(await beds()).toBe(1);
+  await hit(rescue, "Refresh records");
+  await nav(rescue, "Incidents");
+  await expect(record(rescue, "Medical transport")).toContainText("Assigned");
+  await record(rescue, "Medical transport").click();
+  await hit(rescue, "Start mission");
+  await hit(rescue, "Resolve");
+  await expect.poll(beds).toBe(0);
+  await hit(citizen, "Refresh records");
+  await hit(citizen, "Closed");
+  await expect(record(citizen, "Medical transport")).toContainText("Resolved");
+  await record(citizen, "Medical transport").click();
+  await expect(citizen.locator("ol.history li")).toHaveCount(5);
+  await shot(citizen, "resolution");
+  await nav(admin, "Administration");
+  const row = admin.locator("form").filter({ hasText: "resident@example.org" });
+  await row.getByLabel("Role for resident@example.org").selectOption("rescue");
+  await hit(row, "Update role");
+  await expect(admin.getByText(/Access updated/)).toBeVisible();
+  expect((await citizen.request.get("/api/me")).status()).toBe(401);
+  for (const page of [citizen, hospital, rescue, admin]) await page.close();
+});
