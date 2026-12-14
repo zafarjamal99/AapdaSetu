@@ -1,1 +1,1 @@
-# AEGIS-MESH Backend Package
+"""AapdaSetu operational services."""
