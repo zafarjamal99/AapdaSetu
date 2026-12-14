@@ -16,7 +16,7 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   browser,
 }) => {
   const citizen = await account(browser, "resident");
-  await report(citizen, "Medical transport", false, false, true);
+  await report(citizen, "Medical transport", true, false, true);
   await expect(record(citizen, "Medical transport")).toBeVisible();
   const hospital = await account(browser, "care", "hospital");
   await nav(hospital, "Hospitals");
@@ -43,6 +43,15 @@ test("hospital verification, capacity, fleet position, allocation and mission li
     await (await citizen.request.get("/api/hospitals")).json(),
   ).toMatchObject([{ verified: true, available_beds: 5 }]);
   await shot(admin, "hospital-review");
+  await nav(citizen, "Hospitals");
+  await hit(citizen, "Nearby");
+  await position(citizen.getByRole("dialog"));
+  await hit(citizen, "Find hospitals");
+  await expect(
+    citizen.getByText("Training hospital", { exact: true }),
+  ).toBeVisible();
+  await hit(citizen, "Clear search");
+  await nav(citizen, "Incidents");
   const rescue = await account(browser, "field", "rescue");
   await nav(rescue, "Rescue fleet");
   await hit(rescue, "Add vehicle");
@@ -61,6 +70,10 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   await record(admin, "Medical transport").click();
   await hit(admin, "Acknowledge");
   await hit(admin, "Open dispatch");
+  await hit(citizen, "Refresh records");
+  await expect(record(citizen, "Medical transport")).toContainText(
+    "Acknowledged",
+  );
   await expect(admin.getByText(/nearest eligible vehicle/i)).toBeVisible();
   await shot(admin, "allocation");
   await hit(admin, "Assign");
@@ -86,6 +99,19 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   await record(citizen, "Medical transport").click();
   await expect(citizen.locator("ol.history li")).toHaveCount(5);
   await shot(citizen, "resolution");
+  await nav(admin, "Routes");
+  await admin.getByRole("button", { name: /Notices/ }).click();
+  await hit(admin, "Add road notice");
+  const notice = admin.getByRole("dialog");
+  await notice.locator("select").selectOption("closure");
+  await notice.locator("input[name=radius]").fill("100");
+  await notice.getByLabel("Description").fill("Training closure");
+  await position(notice);
+  await hit(notice, "Publish notice");
+  await expect(button(admin, "Clear notice")).toBeVisible();
+  await shot(admin, "closure");
+  await hit(admin, "Clear notice");
+  await expect(button(admin, "Clear notice")).toHaveCount(0);
   await nav(admin, "Administration");
   const row = admin.locator("form").filter({ hasText: "resident@example.org" });
   await row.getByLabel("Role for resident@example.org").selectOption("rescue");

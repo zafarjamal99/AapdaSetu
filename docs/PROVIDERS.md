@@ -14,7 +14,7 @@ Development uses these public endpoints for light, non-commercial evaluation. In
 
 Providers also see the server IP and an application identifier. The weather request to AapdaSetu itself includes the coordinates in its query string. Suppress request targets in reverse-proxy logs. Keep HTTP client debug logging off. Avoid sending confidential locations to public services. Operators publish road cautions and closures to every signed-in user. Leave personal data out of their descriptions. Check data-sharing approvals before deployment.
 
-HTTPS requests have a 5-second HTTPX operation timeout and an elapsed-time check as response chunks arrive. Responses must be uncompressed JSON of at most 2,000,000 bytes. Up to six requests can be in flight. Weather and discharge each retry once on transport failures or HTTP 502–504. The server does not retry throttling responses or an OSRM failure. Restarting the process clears its counters and cache. Enforce shared quotas at an outbound gateway for multiple instances, restarts or shared IPs.
+HTTPS requests have a 5-second HTTPX operation timeout and an elapsed-time check as response chunks arrive. Responses must be uncompressed JSON of at most 2,000,000 bytes. Up to six requests can be in flight. Weather, discharge and routing retry once on transport failures or HTTP 502–504. The route retry waits 1.1 seconds and rechecks the shared throttle. Throttling responses never trigger a retry. Restarting the process clears its counters and cache. Enforce shared quotas at an outbound gateway for multiple instances, restarts or shared IPs.
 
 ## Weather and flood context
 

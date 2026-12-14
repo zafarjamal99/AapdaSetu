@@ -1,6 +1,5 @@
 """YOLOX Nano on the CPU. Do not persist image bytes or EXIF metadata."""
 
-import io
 from functools import lru_cache
 from threading import BoundedSemaphore
 from time import perf_counter
@@ -8,11 +7,12 @@ from time import perf_counter
 import numpy as np
 import onnxruntime as ort
 from fastapi import APIRouter, HTTPException, UploadFile
-from PIL import Image, ImageOps
+from PIL import Image
 from pydantic import BaseModel
 
 from scripts.fetch_model import read_model
 
+from ..images import validated_image
 from ..security import User
 
 router = APIRouter()
@@ -123,6 +123,7 @@ class Analysis(BaseModel):
 
 @lru_cache(maxsize=1)
 def load_model():
+    ort.disable_telemetry_events()
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2
     options.inter_op_num_threads = 1
@@ -133,24 +134,11 @@ def load_model():
 def preprocess(data: bytes, mime: str | None):
     if len(data) > LIMIT:
         raise HTTPException(413, "Choose an image of 4 MiB or less.")
-    try:
-        with Image.open(io.BytesIO(data), formats=["JPEG", "PNG"]) as image:
-            if mime != Image.MIME[image.format] or getattr(image, "is_animated", False):
-                raise HTTPException(415, "Choose a single JPEG or PNG image.")
-            if image.width * image.height > 16_000_000 or max(image.size) > 16384:
-                raise HTTPException(413, "Image exceeds the 16 megapixel or dimension limit.")
-            image.verify()
-        with Image.open(io.BytesIO(data), formats=["JPEG", "PNG"]) as image:
-            ImageOps.exif_transpose(image, in_place=True)
-            w, h = image.size
-            scale = SIZE / max(w, h)
-            rw, rh = max(1, int(w * scale)), max(1, int(h * scale))
-            small = image.convert("RGB").resize((rw, rh), Image.Resampling.BILINEAR)
-    except HTTPException:
-        raise
-    except Exception:  # noqa: BLE001 - untrusted image codecs raise many format-specific errors
-        # Decoder exceptions can include arbitrary image metadata.
-        raise HTTPException(415, "The image is unreadable. Use a valid JPEG or PNG.") from None
+    with validated_image(data, mime) as image:
+        w, h = image.size
+        scale = SIZE / max(w, h)
+        rw, rh = max(1, int(w * scale)), max(1, int(h * scale))
+        small = image.resize((rw, rh), Image.Resampling.BILINEAR)
     canvas = np.full((SIZE, SIZE, 3), 114, dtype=np.float32)
     canvas[:rh, :rw] = np.asarray(small)[:, :, ::-1]  # YOLOX uses unscaled BGR
     return canvas.transpose(2, 0, 1)[None], w, h, np.array([rw / w, rh / h])

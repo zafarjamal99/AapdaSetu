@@ -41,7 +41,9 @@ if (process.env.LIVE_PROVIDERS === "1")
       await page.getByLabel(label).fill(value);
     const routeResponse = page.waitForResponse("**/api/routes");
     await hit(page, "Calculate routes");
-    const routes = await (await routeResponse).json();
+    const response = await routeResponse;
+    expect(response.ok(), await response.text()).toBeTruthy();
+    const routes = await response.json();
     expect(routes.routes[0].distance_m).toBeGreaterThan(0);
     await expect(page.locator(".route-choice").first()).toBeVisible();
     await expect(
@@ -52,7 +54,9 @@ if (process.env.LIVE_PROVIDERS === "1")
     await position(page);
     const weather = page.waitForResponse("**/api/weather?*");
     await hit(page, "Get weather");
-    const result = await (await weather).json();
+    const conditions = await weather;
+    expect(conditions.ok(), await conditions.text()).toBeTruthy();
+    const result = await conditions.json();
     expect(result.forecast.length).toBeGreaterThan(0);
     expect(result.flood.daily.length).toBeGreaterThan(0);
     await expect(page.getByText("Model estimates")).toBeVisible();

@@ -42,8 +42,8 @@ def test_public_storage_refused(tmp_path, monkeypatch, folder):
     path = ROOT / folder / "private.db"
     live = tmp_path / "private.db"
     migrate(live)
-    monkeypatch.setenv("AAPDA_DB",str(path))
+    monkeypatch.setenv("AAPDA_DB", str(path))
     with pytest.raises(ValueError):
         Config.read()
     with pytest.raises(ValueError):
-        snapshot(live,path)
+        snapshot(live, path)
