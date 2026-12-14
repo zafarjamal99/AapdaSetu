@@ -68,14 +68,14 @@ def get_json(name: str, base: str, path: str, params: dict) -> dict:
     if not slots.acquire(blocking=False):
         raise HTTPException(503, "Data providers are busy. Retry shortly.")
     try:
-        attempts = 1 if name == "OSRM" else 2
+        attempts = 2
         for attempt in range(attempts):
             reserve(name, base)
             try:
                 return read_response(base + path, params)
             except (httpx.TransportError, TimeoutError):
                 if attempt + 1 < attempts:
-                    time.sleep(0.25)
+                    time.sleep(1.1 if name == "OSRM" else 0.25)
             except (httpx.HTTPError, TypeError, ValueError, RecursionError):
                 break
         raise HTTPException(502, f"{name.title()} data is unavailable. Retry later.")

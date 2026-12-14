@@ -120,3 +120,38 @@ test("lost response, account switch and safe retry retain a single database row"
   expect(await reports(page)).toEqual(first);
   await page.close();
 });
+
+test("a pending photo never blocks another SOS", async ({ browser }) => {
+  const page = await account(browser, "slow-photo");
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  let markStarted!: () => void;
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve;
+  });
+  await page.route("**/api/incidents/*/image", async (route) => {
+    if (route.request().method() === "POST") {
+      markStarted();
+      await gate;
+    }
+    await route.continue();
+  });
+  try {
+    await report(page, "Pending photo", false, true);
+    await started;
+    await report(page, "Urgent while uploading", true);
+    await expect(record(page, "Urgent while uploading")).toBeVisible();
+    expect(await reports(page)).toHaveLength(2);
+  } finally {
+    resume();
+  }
+  await expect(page.getByText(/1 pending/)).toHaveCount(0);
+  await expect
+    .poll(async () =>
+      (await reports(page)).some((r: { has_image: boolean }) => r.has_image),
+    )
+    .toBe(true);
+  await page.close();
+});

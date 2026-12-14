@@ -308,3 +308,19 @@ def test_cpu_inference_on_blank_image(citizen):
     data = result.json()
     assert data["width"] == 64 and data["height"] == 64 and data["inference_ms"] > 0
     assert data["detections"] == [] and "YOLOX" in data["model"]
+
+
+def test_road_retry_after_transient_failure_is_spaced(citizen, monkeypatch):
+    calls = []
+
+    def respond(*args):
+        calls.append(args[0])
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("temporary timeout")
+        return {"code": "NoSegment"}
+
+    monkeypatch.setattr(provider, "read_response", respond)
+    assert citizen.post("/api/routes", json=JOURNEY).status_code == 422
+    assert len(calls) == 2
+    assert citizen.post("/api/routes", json=JOURNEY).status_code == 429
+    assert len(calls) == 2
