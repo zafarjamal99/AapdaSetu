@@ -36,8 +36,12 @@ export async function account(
   browser: Browser,
   name: string,
   role = "citizen",
+  serviceWorkers: "allow" | "block" = "allow",
 ) {
   const context = await browser.newContext({
+    // Only network fault injection tests require direct Playwright routing.
+    // The offline reload and normal workflows use the installed worker.
+    serviceWorkers,
     geolocation: { latitude: 20.2961, longitude: 85.8245 },
     permissions: ["geolocation"],
   });

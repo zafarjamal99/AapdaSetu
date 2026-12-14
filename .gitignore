@@ -13,12 +13,9 @@ venv/
 dist/
 build/
 
-# Node.js (not used but just in case)
+# Node.js
 node_modules/
 .npm
-
-# Vercel
-.vercel/
 
 # OS
 .DS_Store

@@ -339,7 +339,9 @@ function Workspace({
                 if (
                   queue.pending &&
                   !window.confirm(
-                    "Unsent reports and photos stay on this device until you sign in again and sync. Sign out?",
+                    queue.memoryOnly
+                      ? "Items in memory can be lost when you close this tab. Sign out before syncing?"
+                      : "Unsent reports and photos stay on this device until you sign in again and sync. Sign out?",
                   )
                 )
                   return;
@@ -406,8 +408,10 @@ function Workspace({
               {!queue.online ? "Offline. Displayed records may be stale. " : ""}
               {!!queue.pending && (
                 <>
-                  {queue.pending} pending. Unsent reports and photos remain on
-                  this device until synced.{" "}
+                  {queue.pending} pending.{" "}
+                  {queue.memoryOnly
+                    ? "Storage unavailable. Keep this tab open. Some items are only in memory."
+                    : "Unsent reports and photos remain on this device until synced."}{" "}
                 </>
               )}
               {queue.error}
