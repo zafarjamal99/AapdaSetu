@@ -8,6 +8,12 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def is_public_path(path: Path) -> bool:
+    """Reject served assets and Vite's static copy source, including symlinks."""
+    target = path.resolve()
+    return any(target.is_relative_to((ROOT / folder).resolve()) for folder in ("public", "dist"))
+
+
 @dataclass(frozen=True)
 class Config:
     db: Path
@@ -29,6 +35,10 @@ class Config:
             or url.path
             or url.query
             or url.fragment
+            or "*" in origin
+            or "\\" in origin
+            or "%" in origin
+            or not origin.isascii()
             or any(ch.isspace() for ch in origin)
             or url.port == 0
         ):
@@ -36,8 +46,8 @@ class Config:
                 "Set AAPDA_ORIGIN to the full application origin (HTTPS in production)."
             )
         path = Path(os.environ.get("AAPDA_DB", "data/aapda.sqlite3")).resolve()
-        if path.is_dir() or path.is_relative_to((ROOT / "dist").resolve()):
-            raise ValueError("AAPDA_DB must point to a private file outside dist")
+        if path.is_dir() or is_public_path(path):
+            raise ValueError("AAPDA_DB must point to a private file outside public and dist")
         return cls(path, production, origin)
 
     @property

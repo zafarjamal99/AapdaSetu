@@ -92,11 +92,11 @@ const permanent = (err: unknown) =>
 // Serialize a submission with reconnect events, across tabs where Web Locks are
 // available. The API's account + UUID constraint is authoritative in every case.
 async function exclusive<T>(
-  owner: number,
+  scope: string,
   action: () => Promise<T>,
 ): Promise<T> {
   return navigator.locks
-    ? navigator.locks.request("aapda-sync-" + owner, action)
+    ? navigator.locks.request("aapda-sync-" + scope, action)
     : action();
 }
 async function send(item: Pending, initial = false): Promise<Receipt> {
@@ -123,7 +123,11 @@ async function send(item: Pending, initial = false): Promise<Receipt> {
       if (!Number.isSafeInteger(incident?.id) || incident.reporter_id !== owner)
         throw new Error("Unconfirmed receipt. Retry synchronization.");
       item.receipt = incident.id;
-      if (image) await save(item);
+      if (image) {
+        await save(item);
+        window.dispatchEvent(new Event("reportsynced"));
+        return { queued: false, incident, attachmentPending: true };
+      }
     }
     if (image) {
       const form = new FormData();
@@ -163,6 +167,18 @@ async function send(item: Pending, initial = false): Promise<Receipt> {
   }
 }
 
+// Lock a single UUID and re-read it after acquiring the lock. Do not
+// resurrect records that a second tab already acknowledged and removed.
+async function replay(key: string, photo: boolean) {
+  return exclusive(key, async () => {
+    const current: Pending | undefined = await store("readonly", (s) =>
+      s.get(key),
+    );
+    if (current && !current.rejected && Boolean(current.receipt) === photo)
+      await send(current);
+  });
+}
+
 export async function submitReport(
   owner: number,
   data: Record<string, unknown>,
@@ -178,7 +194,7 @@ export async function submitReport(
     image,
     created: Date.now(),
   };
-  return exclusive(owner, async () => {
+  const result: Receipt = await exclusive(key, async () => {
     try {
       await save(item);
     } catch {
@@ -187,6 +203,8 @@ export async function submitReport(
     changed();
     return navigator.onLine ? send(item, true) : { queued: true };
   });
+  if (result.attachmentPending) void replay(key, true).catch(changed);
+  return result;
 }
 
 export function useQueue(owner: number) {
@@ -210,20 +228,35 @@ export function useQueue(owner: number) {
     if (!owner || !navigator.onLine) return refresh();
     setSyncing(true);
     try {
-      await exclusive(owner, async () => {
-        const items = (await list(owner)).filter((i) => !i.rejected);
+      await exclusive("drain-" + owner, async () => {
+        const items = (await list(owner)).filter(
+          (i) => !i.rejected && !i.receipt,
+        );
         items.sort(
           (a, b) =>
             Number(!!b.data.sos) - Number(!!a.data.sos) ||
             a.created - b.created,
         );
-        for (const item of items) {
-          try {
-            await send(item);
-          } catch (err) {
-            if (!permanent(err)) throw err;
+        let failure: unknown;
+        for (const photo of [false, true]) {
+          const batch = photo
+            ? (await list(owner)).filter((i) => !i.rejected && i.receipt)
+            : items;
+          for (const item of batch) {
+            if (!navigator.onLine) return;
+            try {
+              await replay(item.key, photo);
+            } catch (err) {
+              if (
+                err instanceof ApiError &&
+                [401, 403, 429].includes(err.status)
+              )
+                throw err;
+              if (!permanent(err)) failure = err;
+            }
           }
         }
+        if (failure) throw failure;
       });
       setError("");
     } catch (err) {
@@ -235,7 +268,7 @@ export function useQueue(owner: number) {
   }, [owner, refresh]);
   const discardRejected = async () => {
     try {
-      await exclusive(owner, async () => {
+      await exclusive("drain-" + owner, async () => {
         for (const item of await list(owner))
           if (item.rejected) await remove(item.key);
       });

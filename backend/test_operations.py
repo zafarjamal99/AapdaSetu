@@ -37,10 +37,14 @@ def test_hospital_verification_history_and_search(actor):
     expect(other.get("/api/hospitals/1/history"), 404)
     expect(h.patch("/api/hospitals/1", json={"verified": True}), 403)
     verified = expect(admin.patch("/api/hospitals/1", json={"verified": True}))
-    assert verified["verified"] and verified["updated_at"] == row["updated_at"]
+    assert verified["verified"] and verified["beds_updated_at"] == row["beds_updated_at"]
+    assert verified["updated_at"] > row["updated_at"]
     expect(h.patch("/api/hospitals/1", json={"total_beds": 3}), 422)
     changed = expect(h.patch("/api/hospitals/1", json={"total_beds": 5, "available_beds": 4}))
     assert changed["updated_at"] > row["updated_at"]
+    expect(h.patch("/api/hospitals/1",json={
+        "expected_updated_at":verified["updated_at"],"available_beds":0}),409)
+    assert expect(h.get("/api/hospitals"))[0]["available_beds"] == 4
     assert len(expect(citizen.get("/api/hospitals/1/history"))) == 3
     expect(citizen.get("/api/hospitals?lat=20"), 422)
     assert expect(citizen.get("/api/hospitals?lat=0&lng=0&radius_km=1")) == []
@@ -173,7 +177,7 @@ def test_stale_beds_and_resource_only_updates(actor, conn):
     register_vehicle(owner)
     incident = acknowledge(admin, owner, needs_beds=True)
     expect(admin.post("/api/hospitals", json=HOSPITAL), 201)
-    conn.execute("UPDATE hospitals SET updated_at='2000-01-01T00:00:00+00:00'")
+    conn.execute("UPDATE hospitals SET beds_updated_at='2000-01-01T00:00:00+00:00'")
     expect(admin.patch("/api/hospitals/1", json={"verified": True, "resources": "Water"}))
     assert expect(admin.get("/api/allocations"))[0]["vehicle_id"] is None
     expect(owner.post(incident + "/assign", json={"vehicle_id": 1, "hospital_id": 1}), 409)
@@ -206,3 +210,16 @@ def test_releasing_a_mission_requires_admin_reason_and_explicit_vehicle(actor, s
     assert expect(admin.get("/api/hospitals"))[0]["reserved_beds"] == 0
     assert expect(admin.get("/api/vehicles"))[0]["status"] == "unavailable"
     assert expect(admin.get(incident + "/history"))[0]["action"] == "assignment_released"
+
+
+def test_stale_mission_edit_cannot_release_dispatched_vehicle(actor):
+    owner = actor("owner", "rescue")
+    admin = actor("admin", "admin")
+    vehicle_id = register_vehicle(owner)
+    path = acknowledge(actor("resident"), admin)
+    version = expect(admin.get(path))["updated_at"]
+    expect(admin.post(path + "/assign", json={"vehicle_id": vehicle_id, "expected_updated_at": version}))
+    current = expect(owner.patch(path, json={"status": "in_progress"}))
+    expect(admin.patch(path, json={"status": "resolved", "expected_updated_at": version}), 409)
+    assert expect(admin.get(path)) == current
+    assert expect(admin.get("/api/vehicles"))[0]["status"] == "in_progress"

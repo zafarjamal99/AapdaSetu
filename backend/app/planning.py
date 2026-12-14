@@ -5,7 +5,7 @@ from math import asin, cos, radians, sin, sqrt
 
 from fastapi import HTTPException
 
-from .db import audit, now, record, transaction, update
+from .db import audit, check_version, now, record, transaction, update
 
 SEVERITY = ("critical", "high", "medium", "low")
 POSITION_TTL = timedelta(minutes=30)
@@ -37,7 +37,7 @@ def can_admit(hospital, count, at):
     return (
         hospital["verified"]
         and hospital["available_beds"] - hospital["reserved_beds"] >= count
-        and fresh(hospital["updated_at"], BEDS_TTL, at)
+        and fresh(hospital["beds_updated_at"], BEDS_TTL, at)
     )
 
 
@@ -113,11 +113,12 @@ def recommend(con):
     return proposals
 
 
-def assign(con, user, key, vehicle_id, hospital_id, note):
+def assign(con, user, key, vehicle_id, hospital_id, note, expected_updated_at):
     """Recheck all constraints under one lock; recommendations are never binding."""
     with transaction(con):
         at = datetime.now(UTC)
         item = record(con, "incidents", key)
+        check_version(item, expected_updated_at)
         if item["status"] != "acknowledged":
             raise HTTPException(409, "Only acknowledged incidents can be assigned.")
         vehicle = record(con, "vehicles", vehicle_id)
@@ -148,9 +149,8 @@ def assign(con, user, key, vehicle_id, hospital_id, note):
 
 
 def reserve(con, actor, hospital_id, delta):
-    con.execute(
-        "UPDATE hospitals SET reserved_beds=reserved_beds+? WHERE id=?", (delta, hospital_id)
-    )
+    current = record(con, "hospitals", hospital_id)
+    update(con, "hospitals", hospital_id, {"reserved_beds": current["reserved_beds"] + delta})
     audit(
         con,
         actor,

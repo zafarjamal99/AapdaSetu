@@ -6,13 +6,15 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from backend.app.config import ROOT, Config
+from backend.app.config import Config, is_public_path
 
 
 def snapshot(source: Path, destination: Path):
     source, destination = source.resolve(), destination.resolve()
-    if not source.is_file() or destination.is_relative_to(ROOT / "dist"):
-        raise ValueError("Choose an existing source and a private destination outside dist")
+    if not source.is_file() or is_public_path(destination):
+        raise ValueError(
+            "Choose an existing source and a private destination outside dist and public"
+        )
     destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd = os.open(destination, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600)
     os.close(fd)

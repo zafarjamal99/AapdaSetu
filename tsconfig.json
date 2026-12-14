@@ -1,0 +1,11 @@
+{
+  "compilerOptions":{
+    "target":"ES2022", "useDefineForClassFields":true,
+    "lib":["ES2022","DOM","DOM.Iterable"], "module":"ESNext",
+    "moduleResolution":"bundler", "strict":true, "noEmit":true,
+    "types":["vite/client","node"], "isolatedModules":true,
+    "verbatimModuleSyntax":true, "noUnusedLocals":true, "noUnusedParameters":true,
+    "allowSyntheticDefaultImports":true, "jsx":"react-jsx", "skipLibCheck":true
+  },
+  "include":["web","vite.config.ts"]
+}
