@@ -85,13 +85,13 @@ function Workspace({
   const [dark, setDark] = useState(initialTheme);
   const [report, setReport] = useState<"sos" | "report">();
   const [message, tell] = useState("");
-  const [snapshot, setSnapshot] = useState<Snapshot>();
+  const [snapshot, setSnapshot] = useState<Partial<Snapshot>>();
   const [last, setLast] = useState("");
   const [route, setRoute] = useState<{ start?: Point; end: Point }>();
   const [error, setError] = useState("");
   const [version, update] = useState(0);
   const [loading, setLoading] = useState(false);
-  const latest = useRef<Snapshot | undefined>(undefined);
+  const latest = useRef<Partial<Snapshot>>({});
   const refresh = useCallback(() => update((v) => v + 1), []);
   const logout = useAction();
   const queue = useQueue(user.id);
@@ -99,7 +99,8 @@ function Workspace({
     (p) =>
       (!p.admin || user.role === "admin") && (!p.operator || canDispatch(user)),
   );
-  const current = allowed.find((p) => p.id === page) ?? allowed[0];
+  const selected = page ? allowed.find((p) => p.id === page) : allowed[0];
+  const current = selected ?? { id: "unavailable", label: "Page unavailable" };
 
   useLayoutEffect(() => {
     if (drawer) closeMenu.current?.focus();
@@ -139,26 +140,31 @@ function Workspace({
 
   useEffect(() => {
     let current = true;
-    let fetching = false;
-    const get = <T,>(path: string) =>
-      api<T>("/" + path, "GET", undefined, user.id);
-    async function sync() {
-      if (fetching || !navigator.onLine) return;
-      fetching = true;
-      setLoading(true);
+    const active = new Set<keyof Snapshot>();
+    const refreshed = new Map<keyof Snapshot, number>();
+    const failures = new Map<keyof Snapshot, string>();
+    async function refreshSection<K extends keyof Snapshot>(section: K) {
+      if (active.has(section)) return;
+      active.add(section);
+      if (section === "incidents") setLoading(true);
       try {
-        const [incidents, hospitals, vehicles, users, hazards] =
-          await Promise.all([
-            get<Snapshot["incidents"]>("incidents"),
-            get<Snapshot["hospitals"]>("hospitals"),
-            canDispatch(user) ? get<Snapshot["vehicles"]>("vehicles") : [],
-            user.role === "admin" ? get<Snapshot["users"]>("users") : [],
-            get<Snapshot["hazards"]>("hazards"),
-          ]);
+        const rows = await api<Snapshot[K]>(
+          "/" + section,
+          "GET",
+          undefined,
+          user.id,
+        );
         if (!current) return;
-        const next = { incidents, hospitals, vehicles, users, hazards };
         const previous = latest.current;
-        if (previous) {
+        const next = { ...previous, [section]: rows };
+        latest.current = next;
+        setSnapshot(next);
+        refreshed.set(section, performance.now());
+        failures.delete(section);
+        if (section !== "incidents") return;
+        const incidents = next.incidents!;
+        setLast(new Date().toISOString());
+        if (previous.incidents) {
           const known = new Map(
             previous.incidents.map((i) => [i.id, i.status]),
           );
@@ -182,24 +188,54 @@ function Workspace({
                   : ""),
             );
         }
-        latest.current = next;
-        setSnapshot(next);
-        setLast(new Date().toISOString());
-        setError("");
       } catch (e) {
         if (current) {
           if (e instanceof ApiError && e.status === 403) verify();
-          setError(problem(e));
+          failures.set(section, section + ": " + problem(e));
         }
       } finally {
-        fetching = false;
-        if (current) setLoading(false);
+        active.delete(section);
+        if (current) {
+          if (section === "incidents") setLoading(false);
+          setError(Array.from(failures.values()).join(" "));
+        }
       }
+    }
+    function sync(all = true, navigating = false) {
+      if (!navigator.onLine) return;
+      function request(section: keyof Snapshot) {
+        // Route switches can reuse a fresh snapshot. Explicit refresh always checks again.
+        const lastRead = refreshed.get(section);
+        if (
+          navigating &&
+          lastRead !== undefined &&
+          performance.now() - lastRead < 20000
+        )
+          return;
+        void refreshSection(section);
+      }
+      request("incidents");
+      const view = location.hash.slice(1) || "incidents";
+      if (all || ["incidents", "hospitals", "dispatch"].includes(view))
+        request("hospitals");
+      if (all || view === "routes") request("hazards");
+      if (
+        canDispatch(user) &&
+        (all || ["incidents", "fleet", "dispatch"].includes(view))
+      )
+        request("vehicles");
+      if (
+        user.role === "admin" &&
+        (all || ["admin", "fleet", "hospitals"].includes(view))
+      )
+        request("users");
     }
     sync();
     const interval = setInterval(() => {
-      if (document.visibilityState === "visible") sync();
+      if (document.visibilityState === "visible") sync(false);
     }, 30000);
+    const entered = () => sync(false, true);
+    window.addEventListener("hashchange", entered);
     const visible = () => {
       if (document.visibilityState === "visible") sync();
     };
@@ -207,6 +243,7 @@ function Workspace({
     return () => {
       current = false;
       clearInterval(interval);
+      window.removeEventListener("hashchange", entered);
       document.removeEventListener("visibilitychange", visible);
     };
   }, [user, version, verify, queue.online]);
@@ -223,20 +260,36 @@ function Workspace({
       setRoute({ end, start });
       navigate("routes");
     },
-    ...(snapshot ?? {
-      incidents: [],
-      hospitals: [],
-      vehicles: [],
-      users: [],
-      hazards: [],
-    }),
+
+    incidents: [],
+    hospitals: [],
+    vehicles: [],
+    users: [],
+    hazards: [],
+    ...snapshot,
   };
 
   function content() {
+    if (!selected)
+      return (
+        <section className="disconnected">
+          <p>Page not found or unavailable for your account.</p>
+          <button onClick={() => navigate("incidents")}>Open incidents</button>
+        </section>
+      );
     if (current.id === "vision") return <ImageReview data={data} />;
     if (current.id === "weather") return <Weather data={data} />;
-    if (!snapshot)
-      return loading ? (
+    const sections: Record<string, (keyof Snapshot)[]> = {
+      hospitals: ["hospitals"],
+      fleet: ["vehicles", "incidents"],
+      dispatch: ["incidents", "vehicles", "hospitals"],
+      admin: ["users"],
+      routes: ["hazards"],
+    };
+    if (
+      (sections[current.id] ?? ["incidents"]).some((name) => !snapshot?.[name])
+    )
+      return queue.online && !error ? (
         <Loading label="Fetching records…" />
       ) : (
         <section className="disconnected">
@@ -381,7 +434,11 @@ function Workspace({
             </span>
             <button
               aria-label="Refresh records"
-              title={last ? "Last refresh " + stamp(last) : "Refresh records"}
+              title={
+                last
+                  ? "Incidents last refreshed " + stamp(last)
+                  : "Refresh records"
+              }
               className="icon plain"
               disabled={loading || !queue.online}
               onClick={refresh}
@@ -446,7 +503,8 @@ function Workspace({
         {error && queue.online && (
           <ErrorMessage
             message={
-              error + (last ? " Last refreshed " + stamp(last) + "." : "")
+              error +
+              (last ? " Incidents last refreshed " + stamp(last) + "." : "")
             }
           />
         )}

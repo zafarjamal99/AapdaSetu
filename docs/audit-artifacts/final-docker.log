@@ -1,0 +1,129 @@
+ Image aapda-audit-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 599B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.29kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim-bookworm
+#3 DONE 0.2s
+
+#4 [internal] load metadata for docker.io/library/node:24-bookworm-slim
+#4 DONE 0.2s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 247B 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [foundation 1/7] FROM docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1
+#7 resolve docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 0.1s done
+#7 DONE 0.1s
+
+#8 [ui 1/9] FROM docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+#8 resolve docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+#8 resolve docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 0.1s done
+#8 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 121.82kB 0.5s done
+#6 DONE 0.5s
+
+#9 [ui 3/9] COPY package*.json ./
+#9 CACHED
+
+#10 [ui 5/9] COPY tsconfig.json vite.config.ts index.html ./
+#10 CACHED
+
+#11 [ui 4/9] RUN npm ci --no-audit --no-fund
+#11 CACHED
+
+#12 [ui 2/9] WORKDIR /ui
+#12 CACHED
+
+#13 [ui 6/9] COPY scripts/precache.mjs scripts/worker.js ./scripts/
+#13 CACHED
+
+#14 [foundation 2/7] WORKDIR /app
+#14 CACHED
+
+#15 [foundation 5/7] RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt && pip check
+#15 CACHED
+
+#16 [foundation 3/7] RUN apt-get update && apt-get install -y --no-install-recommends libgomp1     && rm -rf /var/lib/apt/lists/*     && groupadd -g 10001 aapda && useradd -u 10001 -g aapda -M aapda     && install -d -m 0700 -o aapda -g aapda /data
+#16 CACHED
+
+#17 [foundation 4/7] COPY requirements.txt ./
+#17 CACHED
+
+#18 [foundation 6/7] COPY scripts/fetch_model.py scripts/__init__.py scripts/YOLOX-LICENSE.txt ./scripts/
+#18 CACHED
+
+#19 [foundation 7/7] RUN python scripts/fetch_model.py
+#19 CACHED
+
+#20 [runtime 1/3] COPY scripts/backup.py scripts/health.py ./scripts/
+#20 CACHED
+
+#21 [ui 7/9] COPY web ./web
+#21 DONE 0.1s
+
+#22 [runtime 2/3] COPY backend ./backend
+#22 DONE 0.1s
+
+#23 [ui 8/9] COPY public ./public
+#23 DONE 0.1s
+
+#24 [ui 9/9] RUN npm run build
+#24 1.048 
+#24 1.048 > aapdasetu@1.0.0 build
+#24 1.048 > npm run typecheck && vite build && node scripts/precache.mjs
+#24 1.048 
+#24 1.273 
+#24 1.273 > aapdasetu@1.0.0 typecheck
+#24 1.273 > tsc --noEmit
+#24 1.273 
+#24 7.234 vite v8.4.3 building client environment for production...
+#24 7.253 transforming...
+#24 7.668 ✓ 2224 modules transformed.
+#24 7.836 rendering chunks...
+#24 7.936 computing gzip size...
+#24 7.945 dist/index.html                                             0.81 kB │ gzip:  0.45 kB
+#24 7.945 dist/assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2       24.53 kB
+#24 7.945 dist/assets/public-sans-latin-wght-normal-DdeTHZLK.woff2   26.83 kB
+#24 7.945 dist/assets/GeoMap-vh-t_kPv.css                            15.09 kB │ gzip:  6.36 kB
+#24 7.945 dist/assets/index-CYBV35qp.css                             16.43 kB │ gzip:  5.04 kB
+#24 7.945 dist/assets/GeoMap-Gh7pqV1-.js                            151.70 kB │ gzip: 44.67 kB
+#24 7.945 dist/assets/index-CxKW8Jtl.js                             300.77 kB │ gzip: 93.42 kB
+#24 7.945 
+#24 7.947 ✓ built in 710ms
+#24 DONE 8.2s
+
+#25 [runtime 3/3] COPY --from=ui /ui/dist ./dist
+#25 DONE 0.1s
+
+#26 exporting to image
+#26 exporting layers
+#26 exporting layers 0.2s done
+#26 exporting manifest sha256:11e85e9fd3bcc99c7fbc1086b2b40937b730dc89434365803ec1db4aa025663a 0.0s done
+#26 exporting config sha256:b85f13d61419049d7ad5377a25fe71f3288199e52569ecd308d1dc3b415ccc14 0.0s done
+#26 exporting attestation manifest sha256:b1099d9be15be18195a5ab91086b9273303ff53d5c9adcb6f390e287d7f57872 0.0s done
+#26 exporting manifest list sha256:f84cb3a8c58ace9797c69ebd10329f98fb9f8e4915285f298a50ef0033416621
+#26 exporting manifest list sha256:f84cb3a8c58ace9797c69ebd10329f98fb9f8e4915285f298a50ef0033416621 0.0s done
+#26 naming to docker.io/library/aapda-audit-app:latest done
+#26 unpacking to docker.io/library/aapda-audit-app:latest 0.1s done
+#26 DONE 0.6s
+
+#27 resolving provenance for metadata file
+#27 DONE 0.0s
+ Image aapda-audit-app Built 
+ Container aapda-audit-app-1 Recreate 
+ Container aapda-audit-app-1 Recreated 
+ Container aapda-audit-app-1 Starting 
+ Container aapda-audit-app-1 Started 
+ Container aapda-audit-app-1 Waiting 
+ Container aapda-audit-app-1 Healthy 

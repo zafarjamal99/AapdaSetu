@@ -1,0 +1,112 @@
+ Image aapda-audit-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 599B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.29kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim-bookworm
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/node:24-bookworm-slim
+#4 DONE 0.2s
+
+#3 [internal] load metadata for docker.io/library/python:3.11-slim-bookworm
+#3 DONE 0.2s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 247B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [ui 1/9] FROM docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+#7 resolve docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 0.1s done
+#7 DONE 0.1s
+
+#8 [foundation 1/7] FROM docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1
+#8 resolve docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 0.1s done
+#8 DONE 0.1s
+
+#6 [internal] load build context
+#6 transferring context: 2.29kB 0.5s done
+#6 DONE 0.5s
+
+#9 [foundation 6/7] COPY scripts/fetch_model.py scripts/__init__.py scripts/YOLOX-LICENSE.txt ./scripts/
+#9 CACHED
+
+#10 [foundation 7/7] RUN python scripts/fetch_model.py
+#10 CACHED
+
+#11 [ui 6/9] COPY scripts/precache.mjs scripts/worker.js ./scripts/
+#11 CACHED
+
+#12 [ui 3/9] COPY package*.json ./
+#12 CACHED
+
+#13 [ui 4/9] RUN npm ci --no-audit --no-fund
+#13 CACHED
+
+#14 [ui 9/9] RUN npm run build
+#14 CACHED
+
+#15 [foundation 2/7] WORKDIR /app
+#15 CACHED
+
+#16 [foundation 5/7] RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt && pip check
+#16 CACHED
+
+#17 [ui 2/9] WORKDIR /ui
+#17 CACHED
+
+#18 [runtime 1/3] COPY scripts/backup.py scripts/health.py ./scripts/
+#18 CACHED
+
+#19 [foundation 4/7] COPY requirements.txt ./
+#19 CACHED
+
+#20 [runtime 2/3] COPY backend ./backend
+#20 CACHED
+
+#21 [ui 5/9] COPY tsconfig.json vite.config.ts index.html ./
+#21 CACHED
+
+#22 [ui 7/9] COPY web ./web
+#22 CACHED
+
+#23 [ui 8/9] COPY public ./public
+#23 CACHED
+
+#24 [foundation 3/7] RUN apt-get update && apt-get install -y --no-install-recommends libgomp1     && rm -rf /var/lib/apt/lists/*     && groupadd -g 10001 aapda && useradd -u 10001 -g aapda -M aapda     && install -d -m 0700 -o aapda -g aapda /data
+#24 CACHED
+
+#25 [runtime 3/3] COPY --from=ui /ui/dist ./dist
+#25 CACHED
+
+#26 exporting to image
+#26 exporting layers 0.0s done
+#26 exporting manifest sha256:c9ec2102078aebe69e0b67f6d7151bb1b3227eea0b0aa36743609fd93ca6f9b5 0.0s done
+#26 exporting config sha256:fbcd5721db21d2108725d6fc4343402b4db4ce0f22acfad2b1ae579f977b526e 0.0s done
+#26 exporting attestation manifest sha256:bda16f15886f9902e3be8e2fad6c75ff09ab81d7bf1d49914effe0be7cb17fcc
+#26 exporting attestation manifest sha256:bda16f15886f9902e3be8e2fad6c75ff09ab81d7bf1d49914effe0be7cb17fcc 0.0s done
+#26 exporting manifest list sha256:97170f0e2185cdadcf45ad8bfaa6ef8e8bad0cdd7c3a75d42e3ac246b8d32690 0.0s done
+#26 naming to docker.io/library/aapda-audit-app:latest done
+#26 unpacking to docker.io/library/aapda-audit-app:latest 0.0s done
+#26 DONE 0.2s
+
+#27 resolving provenance for metadata file
+#27 DONE 0.0s
+ Image aapda-audit-app Built 
+ Network aapda-audit_default Creating 
+ Volume aapda-audit_records Creating 
+ Volume aapda-audit_records Created 
+ Network aapda-audit_default Created 
+ Container aapda-audit-app-1 Creating 
+ Container aapda-audit-app-1 Created 
+ Container aapda-audit-app-1 Starting 
+ Container aapda-audit-app-1 Started 
+ Container aapda-audit-app-1 Waiting 
+ Container aapda-audit-app-1 Healthy 

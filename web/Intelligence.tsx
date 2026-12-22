@@ -62,6 +62,8 @@ type WeatherResult = {
   flood: {
     source: string;
     daily: { date: string; discharge_m3s: number | null }[];
+    grid_lat: number;
+    grid_lng: number;
     change_m3s: number | null;
   } | null;
 };
@@ -422,6 +424,19 @@ export function Weather({ data }: { data: Context }) {
   const [cached, setCached] = useState(!!saved);
   const task = useAction();
   const point = toPoint(value);
+  const river = report?.flood;
+  const grid =
+    river && Number.isFinite(river.grid_lat) && Number.isFinite(river.grid_lng)
+      ? {
+          lat: river.grid_lat,
+          lng: river.grid_lng,
+          label:
+            "GloFAS model grid · daily change " +
+            (river.change_m3s == null
+              ? "unavailable"
+              : river.change_m3s + " m³/s"),
+        }
+      : undefined;
   const update = (next: LocationFields) => {
     change(next);
     setReport(undefined);
@@ -582,6 +597,7 @@ export function Weather({ data }: { data: Context }) {
                       ))}
                     </tbody>
                   </table>
+                  {grid && <p>Model grid point · {coords(grid)}</p>}
                   <small>
                     These grid estimates cannot establish local flood risk or
                     water depth. Dashes indicate unavailable data.
@@ -590,6 +606,9 @@ export function Weather({ data }: { data: Context }) {
               ) : (
                 <p>River data unavailable for this request.</p>
               )}
+              <button onClick={() => data.openRoutes(point)}>
+                Plan route to selected point
+              </button>
               <small>
                 Retrieved {stamp(report.fetched_at)} ·{" "}
                 <a
@@ -642,8 +661,13 @@ export function Weather({ data }: { data: Context }) {
         </div>
       </section>
       <GeoMap
-        points={point ? [{ ...point, label: "Weather location" }] : []}
-        focus={point}
+        key={grid ? "river" : "point"}
+        points={
+          point
+            ? [{ ...point, label: "Weather location" }, ...(grid ? [grid] : [])]
+            : []
+        }
+        focus={grid ? undefined : point}
         pick={task.busy ? undefined : (p) => update(fields(p))}
       />
     </div>
@@ -653,6 +677,7 @@ export function Weather({ data }: { data: Context }) {
 export function ImageReview({ data }: { data: Context }) {
   const [result, setResult] = useState<Analysis>();
   const [url, setUrl] = useState("");
+  const [filename, setFilename] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const task = useAction();
   useEffect(
@@ -685,6 +710,7 @@ export function ImageReview({ data }: { data: Context }) {
               );
               setResult(analysis);
               setUrl(URL.createObjectURL(image));
+              setFilename(image.name);
             });
           }}
         >
@@ -715,6 +741,7 @@ export function ImageReview({ data }: { data: Context }) {
           <>
             <h3>{result.detections.length} detections</h3>
             <p>{result.model}</p>
+            <p>Local upload · {filename}</p>
             <small>
               {result.width} × {result.height} px · {result.inference_ms} ms
               inference

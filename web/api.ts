@@ -7,6 +7,7 @@ export type Incident = Point & {
   id: number;
   title: string;
   description: string;
+  category: string;
   severity: "low" | "medium" | "high" | "critical";
   people: number;
   sos: boolean;

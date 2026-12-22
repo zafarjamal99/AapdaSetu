@@ -3,6 +3,8 @@
 import json
 import logging
 from collections import OrderedDict, deque
+from contextlib import suppress
+from ipaddress import ip_address
 from time import perf_counter
 from urllib.parse import urlsplit
 
@@ -47,7 +49,16 @@ class RequestGuard:
             category, quota = "auth", 20
         elif request.method not in {"GET", "HEAD", "OPTIONS"}:
             category, quota = "write", 90
-        key = (request.client.host if request.client else "local", category)
+        peer = request.client.host if request.client else "local"
+        proxy = request.app.state.settings.trusted_proxy
+        if proxy and peer == proxy:
+            # Only the configured direct peer may set this single, overwritten header.
+            addresses = request.headers.getlist("x-aapda-client-ip")
+            if len(addresses) == 1 and "%" not in addresses[0]:
+                # Malformed inputs keep the shared peer budget.
+                with suppress(ValueError):
+                    peer = str(ip_address(addresses[0]))
+        key = (peer, category)
         bucket = self.buckets.pop(key, deque())
         while bucket and bucket[0] <= start - 60:
             bucket.popleft()

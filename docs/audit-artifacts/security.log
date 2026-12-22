@@ -1,0 +1,7 @@
+Reachable commits b'12' text candidates 183
+Indicator counts in candidate Git blobs (private key, cloud ID, provider token, literal secret assignment) [0, 0, 0, 0]
+Current built JavaScript matching these indicators [0, 0, 0, 0]
+Logging check excludes submitted title, credential fields, email and coordinate values
+server lines 456 matching payload patterns 0
+Indicators alone cannot exclude every historical secret.
+server lines 486 matching payload patterns 0

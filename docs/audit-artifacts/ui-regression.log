@@ -1,0 +1,132 @@
+[WebServer] INFO:     Started server process [23312]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8746 (Press CTRL+C to quit)
+[WebServer] {"route": "/api/health", "method": "GET", "status": 200, "elapsed_ms": 47.28}
+
+Running 4 tests using 1 worker
+
+(node:16948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 147.76}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 25.05}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 29.34}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 26.22}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 31.38}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 154.65}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 18.29}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 8.53}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 7.0}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 8.34}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 3.78}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.59}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 29.36}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 8.79}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 13.44}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 14.94}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.39}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.51}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 11.43}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 10.89}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 16.66}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 7.08}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 5.3}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 403, "elapsed_ms": 6.87}
+[WebServer] {"route": "/api/incidents/{key}", "method": "GET", "status": 404, "elapsed_ms": 7.16}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.05}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 6.04}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.86}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 21.25}
+  ok 1 e2e\audit-critical.spec.ts:6:1 › map selection, record search and direct role boundaries (3.0s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 144.94}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 15.77}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 7.97}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 10.08}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 10.43}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.47}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 24.88}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.34}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 11.56}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 13.5}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 153.25}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 158.62}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 7.75}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 7.35}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 12.13}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 22.85}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 20.23}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.78}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.9}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 9.83}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 11.96}
+  ok 2 e2e\audit-critical.spec.ts:80:1 › ancillary outage cannot hide a received SOS and unknown navigation has a recovery view (3.3s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 142.0}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 133.92}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 28.16}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 8.37}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 13.03}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 9.69}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 16.26}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 172.01}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 16.02}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.55}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 20.7}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 20.89}
+  x  3 e2e\audit-critical.spec.ts:110:1 › location consent, denied fallback, offline report and automatic status propagation (11.0s)
+(node:31648) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 198.83}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 23.1}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.12}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 12.18}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 11.12}
+[WebServer] {"route": "/vision", "method": "POST", "status": 200, "elapsed_ms": 194.96}
+[WebServer] {"route": "/vision", "method": "POST", "status": 200, "elapsed_ms": 28.93}
+[WebServer] {"route": "/vision", "method": "POST", "status": 415, "elapsed_ms": 8.01}
+  ok 4 e2e\intelligence.spec.ts:5:1 › local CPU inference and image result clearing (1.8s)
+
+
+  1) e2e\audit-critical.spec.ts:110:1 › location consent, denied fallback, offline report and automatic status propagation 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog').getByText(/permission denied/i)
+    Expected: visible
+    Timeout: 8000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('dialog').getByText(/permission denied/i) with timeout 8000ms
+      - waiting for getByRole('dialog').getByText(/permission denied/i)
+
+
+      120 |   await hit(citizen,"SOS");
+      121 |   await hit(dialog,"Use my location");
+    > 122 |   await expect(dialog.getByText(/permission denied/i)).toBeVisible();
+          |                                                        ^
+      123 |   await citizen.keyboard.press("Escape");
+      124 |   await citizen.evaluate(async()=>{await navigator.serviceWorker.ready;});
+      125 |   await citizen.context().setOffline(true);
+        at C:\Users\KIIT\Documents\Codex\2026-12-14\new-chat\outputs\AapdaSetu\e2e\audit-critical.spec.ts:122:56
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\audit-critical-location-co-41c98-utomatic-status-propagation\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\audit-critical-location-co-41c98-utomatic-status-propagation\test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\audit-critical-location-co-41c98-utomatic-status-propagation\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\audit-critical-location-co-41c98-utomatic-status-propagation\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\audit-critical-location-co-41c98-utomatic-status-propagation\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\audit-critical.spec.ts:110:1 › location consent, denied fallback, offline report and automatic status propagation 
+  3 passed (25.4s)

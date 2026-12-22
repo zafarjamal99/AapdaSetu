@@ -1,0 +1,33 @@
+PRAGMA integrity_check 
+ [('ok',)]
+PRAGMA foreign_key_check 
+ []
+PRAGMA user_version 
+ [(3,)]
+SELECT role,count(*) FROM users GROUP BY role 
+ [('admin', 3), ('citizen', 13), ('hospital', 1), ('rescue', 4)]
+SELECT status,sos,count(*) FROM incidents GROUP BY status,sos 
+ [('acknowledged', 0, 1), ('reported', 0, 55), ('reported', 1, 9), ('resolved', 1, 1)]
+SELECT name,total_beds,available_beds,reserved_beds,verified,beds_updated_at,updated_at FROM hospitals 
+ [('Training hospital', 12, 5, 0, 1, '2026-12-15T08:24:16.328991+00:00', '2026-12-15T08:24:26.078285+00:00')]
+SELECT name,capacity,status,lat,lng,location_at FROM vehicles 
+ [('Training van', 4, 'unavailable', 20.31, 85.84, '2026-12-15T08:24:21.603026+00:00')]
+SELECT title,category,sos,severity,status,lat,lng,vehicle_id,hospital_id FROM incidents WHERE title IN ('Medical transport','Offline SOS','Audit bridge notice','Interrupted upload','Offline category report','Uncertain response') 
+ [('Audit bridge notice', 'flood', 0, 'low', 'reported', 20.296032, 85.824509, None, None), ('Interrupted upload', 'other', 1, 'critical', 'reported', 20.2961, 85.8245, None, None), ('Offline category report', 'other', 0, 'medium', 'acknowledged', 20.2961, 85.8245, None, None), ('Medical transport', 'other', 1, 'critical', 'resolved', 20.2961, 85.8245, 1, 1), ('Offline SOS', 'other', 1, 'critical', 'reported', 20.2961, 85.8245, None, None), ('Uncertain response', 'other', 1, 'critical', 'reported', 20.2961, 85.8245, None, None)]
+SELECT entity,action,count(*) FROM audit_log GROUP BY entity,action 
+ [('hazard', 'cleared', 1), ('hazard', 'published', 1), ('hospital', 'registered', 1), ('hospital', 'released', 1), ('hospital', 'reserved', 1), ('hospital', 'updated', 2), ('incident', 'acknowledged', 2), ('incident', 'assigned', 1), ('incident', 'image_attached', 4), ('incident', 'in_progress', 1), ('incident', 'reported', 66), ('incident', 'resolved', 1), ('user', 'registered', 21), ('user', 'role_changed', 8), ('user', 'signed_in', 9), ('user', 'signed_out', 2), ('vehicle', 'assigned', 1), ('vehicle', 'in_progress', 1), ('vehicle', 'location_updated', 1), ('vehicle', 'registered', 1), ('vehicle', 'unavailable', 1), ('vehicle', 'updated', 1)]
+SELECT a.action,a.created_at FROM audit_log a JOIN incidents i ON a.entity='incident' AND a.entity_id=i.id WHERE i.title='Medical transport' ORDER BY a.id 
+ [('reported', '2026-12-15T08:24:13.864166+00:00'), ('acknowledged', '2026-12-15T08:24:22.525934+00:00'), ('assigned', '2026-12-15T08:24:23.423033+00:00'), ('in_progress', '2026-12-15T08:24:25.932706+00:00'), ('resolved', '2026-12-15T08:24:26.078285+00:00')]
+SELECT i.title,count(*) FROM images a JOIN incidents i ON a.incident_id=i.id GROUP BY i.title 
+ [('Bridge access check', 1), ('Interrupted upload', 1), ('Offline SOS', 1), ('Pending photo', 1)]
+SELECT count(*) FROM incidents WHERE title='Medical transport' AND status='resolved' AND sos=1 AND vehicle_id IS NOT NULL AND hospital_id IS NOT NULL 
+ [(1,)]
+SELECT count(*) FROM incidents WHERE title='Offline SOS' AND status='reported' AND sos=1 
+ [(1,)]
+SELECT count(*) FROM hospitals WHERE total_beds=12 AND available_beds=5 AND reserved_beds=0 AND verified=1 
+ [(1,)]
+SELECT count(*) FROM vehicles WHERE capacity=4 AND lat=20.31 AND lng=85.84 
+ [(1,)]
+SELECT reporter_id, client_id FROM incidents GROUP BY reporter_id,client_id HAVING count(*)>1 
+ []
+All isolated database assertions passed.

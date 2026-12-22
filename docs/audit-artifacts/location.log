@@ -1,0 +1,53 @@
+[WebServer] INFO:     Started server process [23116]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8746 (Press CTRL+C to quit)
+[WebServer] {"route": "/api/health", "method": "GET", "status": 200, "elapsed_ms": 47.91}
+
+Running 1 test using 1 worker
+
+(node:31224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 142.32}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 139.44}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 18.01}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 31.14}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 34.95}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 29.52}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 28.05}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 164.03}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 19.38}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.9}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 20.42}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 20.37}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.71}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 22.35}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 22.61}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 24.49}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 7.49}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.88}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 10.19}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 11.33}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 7.15}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 26.12}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.68}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 16.6}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 17.67}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 11.27}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 14.51}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 15.79}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.08}
+Automatic cross-session refresh after reporter receipt (ms) 28572
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 7.56}
+[WebServer] {"route": "/api/incidents/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 19.26}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 11.63}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 24.96}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 25.85}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 28.45}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 18.15}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.13}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 14.55}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 16.65}
+  ok 1 e2e\audit-critical.spec.ts:110:1 › location consent, denied fallback, offline report and automatic status propagation (33.8s)
+
+  1 passed (38.3s)

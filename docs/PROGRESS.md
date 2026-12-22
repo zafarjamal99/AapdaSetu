@@ -10,3 +10,24 @@
 - No ongoing implementation task. Remaining external work is described in BLOCKERS.md. Before a production pilot, verify the operator roster, approve data providers, establish a TLS host with protected storage, refresh advisories, test physical devices and conduct a supervised rehearsal. Do not deploy without authorization.
 
 Read FINAL_REPORT.md for the acceptance matrix, GALLERY.html for visual evidence and DEPLOYMENT.md for recovery and maintenance.
+
+## Independent audit · earlier checkpoints
+Baseline c39d228, clean checkout. Independent evidence collection in progress. Next gates are automated tests, isolated browser flows, startup and security review, and checklist assembly.
+- Rechecked baseline Python (46), frontend (11) and Chromium (9, including live OSRM and Open-Meteo) tests. Baseline Docker was healthy. 30 screenshots collected. npm and pip-audit returned no known advisories in the pinned packages scanned.
+- Changes in progress include per-section refresh to prevent a failed hospital fetch suppressing SOS, invalid-route recovery, categories with backward-compatible receipt hashes, and exact-peer opt-in proxy throttling. Updated API regression suite passed 13 tests. New browser regressions are running. No operational data used.
+- Resume with docs/audit-artifacts/ui-regression.log, complete final suite and cold Docker restart, query isolated SQLite files, measure timings, finish the individual rows, and run the independent review.
+- Additional checkpoint. Schema-2 upgrade, old receipt, independent proxy quotas and unavailable SQLite regressions passed. Final Python suite 50/50. Frontend 11/11. Clean Docker install healthy. Docker restart preserved cookie and one SOS. Measured 50/2,500 rows and two 30-run model samples. Captured 31 images.
+- Integrated suite first exposed ambiguous selectors and shared read/authentication quota contention. Scoped dispatch and account forms, reused fresh section reads on navigation, tested the installable shell signed out and kept throttling limits unchanged. Reviewed overlapping map markers and raised critical marker priority. New-SOS toast under hospital failure and independent permission denial both passed. Full integrated rerun in progress.
+- Checklist sections 2–18 saved. Pending final run, direct SQLite assertions on the final browser database, remaining rows, release review and final report.
+
+
+## Latest independent audit checkpoint · 15 December 2026
+
+**Partially Functional.** This checkpoint supersedes earlier readiness summaries. [Audit report](FINAL_FUNCTIONALITY_AUDIT.md) · [394 individual checks](FINAL_CHECKLIST.md) · [Evidence](audit-artifacts/) · [Local build](http://127.0.0.1:8852/).
+
+- Final tally of 358 PASS, 8 PARTIAL, 17 BLOCKED, 11 NOT APPLICABLE, 0 FAIL, 0 MOCK and 0 MISSING. The applicable denominator is 383 and the verified share is 93.47%. Hardware-dependent rows remain blocked even where the implementation is absent.
+- Fixed independent incident refresh and stale reads, recovery navigation, high-priority pin order, categories and schema-2 retry compatibility, excessive route polling, scoped proxy trust, list expansion, source labeling, grid display and route handoff. Role-based scenarios, outage, replays, assignment release, custody of photos and rollback were challenged in review.
+- Final verification passed 51 Python, 11 frontend and 19 browser cases (15 integrated, three extended, one additional conditional case). The default 14-case browser run also passed. Zero failures or skips in those runs. Ruff, formatter, lint, typecheck, dependency checks and scans, production assets, Compose clean build and restart passed. Earlier failures remain in the artifacts with the fixes described in the report.
+- SQLite assertions on the final browser run found 21 accounts, 66 incidents, 10 SOS reports and 4 attachments. No duplicate keys or foreign-key issues. Real Open-Meteo, GloFAS, OSRM, tiles and CPU inference succeeded. Both open staff screens updated without user action within 30.227 seconds. Supervisor review requested direct installability evidence, saved in public-shell.log.
+- Local launch uses project aapda-local-review on 8852 with separate storage. Test service 8851 is down. Earlier port 8000 was left unchanged. No public deployment or real emergency dispatch. All test data was isolated and disposable.
+- Resume only unresolved checks. Local coverage remaining is 19.02, 19.04 and 19.25 for an exhaustive role-dependent controls and invalid-input inventory. For model and spatial data see 9.02, 9.07 and 25.04. For device protection see 17.14. For imagery and physical mesh see 12.09 and 18.01–14. Hosted CI, on-call monitoring, TLS edge and authorized deployment remain at 27.11, 27.14 and 27.16. Requirements, impacts and minimum next steps are in the release-gate table. Reuse the final logs and rerun affected tests only after changes.

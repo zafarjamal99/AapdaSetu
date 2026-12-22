@@ -1,0 +1,22 @@
+
+> aapdasetu@1.0.0 build
+> npm run typecheck && vite build && node scripts/precache.mjs
+
+
+> aapdasetu@1.0.0 typecheck
+> tsc --noEmit
+
+vite v8.4.3 building client environment for production...
+transforming...
+✓ 2224 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                             0.81 kB │ gzip:  0.45 kB
+dist/assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2       24.53 kB
+dist/assets/public-sans-latin-wght-normal-DdeTHZLK.woff2   26.83 kB
+dist/assets/GeoMap-vh-t_kPv.css                            15.09 kB │ gzip:  6.36 kB
+dist/assets/index-CYBV35qp.css                             16.43 kB │ gzip:  5.04 kB
+dist/assets/GeoMap-D_3eentr.js                            151.78 kB │ gzip: 44.72 kB
+dist/assets/index-DVwJ0BPw.js                             300.89 kB │ gzip: 93.48 kB
+
+✓ built in 806ms
