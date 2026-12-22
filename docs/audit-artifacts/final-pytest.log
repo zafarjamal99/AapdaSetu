@@ -1,0 +1,62 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\KIIT\Documents\Codex\2026-12-14\new-chat\outputs\AapdaSetu\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\KIIT\Documents\Codex\2026-12-14\new-chat\outputs\AapdaSetu
+configfile: pyproject.toml
+testpaths: backend, tests
+plugins: anyio-4.16.0, platformdirs-4.14.10
+collecting ... collected 51 items
+
+backend/test_backend.py::test_health_openapi_and_no_seed_data PASSED     [  1%]
+backend/test_backend.py::test_migrations_restart_and_forward_version_guard PASSED [  3%]
+backend/test_backend.py::test_opaque_session_login_logout_expiry PASSED  [  5%]
+backend/test_backend.py::test_origin_host_and_header_protection PASSED   [  7%]
+backend/test_backend.py::test_production_config PASSED                   [  9%]
+backend/test_backend.py::test_rate_limiting PASSED                       [ 11%]
+backend/test_backend.py::test_privilege_boundaries PASSED                [ 13%]
+backend/test_backend.py::test_incident_crud_access_and_validation PASSED [ 15%]
+backend/test_backend.py::test_sos_idempotency_and_audit PASSED           [ 17%]
+backend/test_backend.py::test_image_privacy_validation_and_retry PASSED  [ 19%]
+backend/test_backend.py::test_proxy_budget_only_for_configured_peer PASSED [ 21%]
+backend/test_backend.py::test_category_round_trip_and_retries PASSED     [ 23%]
+backend/test_backend.py::test_unavailable_database_and_sanitized_log PASSED [ 25%]
+backend/test_backend.py::test_upgrade_existing_v2_outbox PASSED          [ 27%]
+backend/test_intelligence.py::test_auth_before_access PASSED             [ 29%]
+backend/test_intelligence.py::test_invalid_coordinates PASSED            [ 31%]
+backend/test_intelligence.py::test_hazard_rights_validation_and_history PASSED [ 33%]
+backend/test_intelligence.py::test_routes_rescreened_after_operator_change PASSED [ 35%]
+backend/test_intelligence.py::test_antimeridian_and_duplicate_points PASSED [ 37%]
+backend/test_intelligence.py::test_unusable_routes[value0-422] PASSED    [ 39%]
+backend/test_intelligence.py::test_unusable_routes[value1-502] PASSED    [ 41%]
+backend/test_intelligence.py::test_unusable_routes[value2-502] PASSED    [ 43%]
+backend/test_intelligence.py::test_weather_cache_rounding_and_discharge PASSED [ 45%]
+backend/test_intelligence.py::test_weather_partial_availability PASSED   [ 47%]
+backend/test_intelligence.py::test_weather_malformed_and_retry PASSED    [ 49%]
+backend/test_intelligence.py::test_provider_rate_limit PASSED            [ 50%]
+backend/test_intelligence.py::test_overload_keeps_reporting_available PASSED [ 52%]
+backend/test_intelligence.py::test_upstream_error_handling[429-{}-503] PASSED [ 54%]
+backend/test_intelligence.py::test_upstream_error_handling[400-{"code":"NoSegment"}-422] PASSED [ 56%]
+backend/test_intelligence.py::test_upstream_error_handling[200-[1,2]-502] PASSED [ 58%]
+backend/test_intelligence.py::test_upstream_error_handling[200-raw3-502] PASSED [ 60%]
+backend/test_intelligence.py::test_production_disables_implicit_external_requests PASSED [ 62%]
+backend/test_intelligence.py::test_invalid_uploads PASSED                [ 64%]
+backend/test_intelligence.py::test_model_bounds_and_orientation PASSED   [ 66%]
+backend/test_intelligence.py::test_image_analysis_unavailable PASSED     [ 68%]
+backend/test_intelligence.py::test_cpu_inference_on_blank_image PASSED   [ 70%]
+backend/test_intelligence.py::test_road_retry_after_transient_failure_is_spaced PASSED [ 72%]
+backend/test_operations.py::test_distance_boundaries PASSED              [ 74%]
+backend/test_operations.py::test_hospital_verification_history_and_search PASSED [ 76%]
+backend/test_operations.py::test_vehicle_ownership_and_location_reset PASSED [ 78%]
+backend/test_operations.py::test_mission_workflow_beds_and_races PASSED  [ 80%]
+backend/test_operations.py::test_allocation_constraints_priority_and_override PASSED [ 82%]
+backend/test_operations.py::test_stale_beds_and_resource_only_updates PASSED [ 84%]
+backend/test_operations.py::test_releasing_a_mission_requires_admin_reason_and_explicit_vehicle[True] PASSED [ 86%]
+backend/test_operations.py::test_releasing_a_mission_requires_admin_reason_and_explicit_vehicle[False] PASSED [ 88%]
+backend/test_operations.py::test_stale_mission_edit_cannot_release_dispatched_vehicle PASSED [ 90%]
+backend/test_operations.py::test_no_vehicle_or_no_free_beds_leaves_mission_unassigned PASSED [ 92%]
+tests/test_recovery.py::test_hot_backup_and_recovery PASSED              [ 94%]
+tests/test_recovery.py::test_missing_database_does_not_create_empty_snapshot PASSED [ 96%]
+tests/test_recovery.py::test_public_storage_refused[public] PASSED       [ 98%]
+tests/test_recovery.py::test_public_storage_refused[dist] PASSED         [100%]
+
+============================= 51 passed in 24.71s =============================

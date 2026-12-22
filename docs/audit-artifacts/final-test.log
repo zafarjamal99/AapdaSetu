@@ -1,0 +1,13 @@
+
+> aapdasetu@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/KIIT/Documents/Codex/2026-12-14/new-chat/outputs/AapdaSetu
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  13:53:40
+   Duration  4.43s (environment 55%, tests 23%, import 20%, transform 2%)
+

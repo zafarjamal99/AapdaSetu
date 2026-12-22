@@ -1,0 +1,7 @@
+initial health {'status': 'ok', 'database': 'ok', 'schema': 3}
+ Container aapda-audit-app-1 Restarting 
+ Container aapda-audit-app-1 Started 
+after restart {'status': 'ok', 'database': 'ok', 'schema': 3}
+Session persisted. Fresh login and idempotent SOS retry returned one original record. reported medical
+SQLite integrity ('ok',) FK issues []
+{'users': 1, 'incidents': 1, 'audit_log': 3}

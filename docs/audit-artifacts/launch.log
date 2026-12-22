@@ -1,0 +1,127 @@
+ Image aapda-local-review-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 613B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.29kB 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:24-bookworm-slim
+#3 DONE 0.2s
+
+#4 [internal] load metadata for docker.io/library/python:3.11-slim-bookworm
+#4 DONE 0.2s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 247B done
+#5 DONE 0.0s
+
+#6 [ui 1/9] FROM docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+#6 resolve docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 0.0s done
+#6 DONE 0.0s
+
+#7 [foundation 1/7] FROM docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1
+#7 resolve docker.io/library/python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 0.0s done
+#7 DONE 0.1s
+
+#8 [internal] load build context
+#8 transferring context: 8.10kB 0.5s done
+#8 DONE 0.5s
+
+#9 [ui 5/9] COPY tsconfig.json vite.config.ts index.html ./
+#9 CACHED
+
+#10 [ui 2/9] WORKDIR /ui
+#10 CACHED
+
+#11 [ui 3/9] COPY package*.json ./
+#11 CACHED
+
+#12 [ui 4/9] RUN npm ci --no-audit --no-fund
+#12 CACHED
+
+#13 [ui 6/9] COPY scripts/precache.mjs scripts/worker.js ./scripts/
+#13 CACHED
+
+#14 [ui 7/9] COPY web ./web
+#14 DONE 0.1s
+
+#15 [ui 8/9] COPY public ./public
+#15 DONE 0.1s
+
+#16 [ui 9/9] RUN npm run build
+#16 0.773 
+#16 0.773 > aapdasetu@1.0.0 build
+#16 0.773 > npm run typecheck && vite build && node scripts/precache.mjs
+#16 0.773 
+#16 0.914 
+#16 0.914 > aapdasetu@1.0.0 typecheck
+#16 0.914 > tsc --noEmit
+#16 0.914 
+#16 5.504 vite v8.4.3 building client environment for production...
+#16 5.522 transforming...
+#16 5.865 ✓ 2224 modules transformed.
+#16 5.985 rendering chunks...
+#16 6.079 computing gzip size...
+#16 6.088 dist/index.html                                             0.81 kB │ gzip:  0.45 kB
+#16 6.088 dist/assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2       24.53 kB
+#16 6.088 dist/assets/public-sans-latin-wght-normal-DdeTHZLK.woff2   26.83 kB
+#16 6.088 dist/assets/GeoMap-vh-t_kPv.css                            15.09 kB │ gzip:  6.36 kB
+#16 6.088 dist/assets/index-CYBV35qp.css                             16.43 kB │ gzip:  5.04 kB
+#16 6.088 dist/assets/GeoMap-D_3eentr.js                            151.78 kB │ gzip: 44.72 kB
+#16 6.088 dist/assets/index-DVwJ0BPw.js                             300.89 kB │ gzip: 93.48 kB
+#16 6.088 
+#16 6.091 ✓ built in 584ms
+#16 DONE 6.2s
+
+#17 [foundation 6/7] COPY scripts/fetch_model.py scripts/__init__.py scripts/YOLOX-LICENSE.txt ./scripts/
+#17 CACHED
+
+#18 [foundation 7/7] RUN python scripts/fetch_model.py
+#18 CACHED
+
+#19 [runtime 1/3] COPY scripts/backup.py scripts/health.py ./scripts/
+#19 CACHED
+
+#20 [foundation 2/7] WORKDIR /app
+#20 CACHED
+
+#21 [foundation 3/7] RUN apt-get update && apt-get install -y --no-install-recommends libgomp1     && rm -rf /var/lib/apt/lists/*     && groupadd -g 10001 aapda && useradd -u 10001 -g aapda -M aapda     && install -d -m 0700 -o aapda -g aapda /data
+#21 CACHED
+
+#22 [foundation 4/7] COPY requirements.txt ./
+#22 CACHED
+
+#23 [foundation 5/7] RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt && pip check
+#23 CACHED
+
+#24 [runtime 2/3] COPY backend ./backend
+#24 CACHED
+
+#25 [runtime 3/3] COPY --from=ui /ui/dist ./dist
+#25 DONE 0.1s
+
+#26 exporting to image
+#26 exporting layers
+#26 exporting layers 0.2s done
+#26 exporting manifest sha256:dfd89fa76e6cc31f21f4882b944bce04fac93d52593dc98b81ea57929edf3a8e 0.0s done
+#26 exporting config sha256:6f05a638a51a7f7ded7c8866b59ea0615d08a3430fe39f716138d8f457718590 0.0s done
+#26 exporting attestation manifest sha256:71d031c88bb6ed0ec9b3835c1bc4f16a24b8dde058637acf63e458844bfb79eb 0.0s done
+#26 exporting manifest list sha256:63573406f00b19dca1421fc6d152c58ae82d6f5c952db846aeafe9a8351c89ed 0.0s done
+#26 naming to docker.io/library/aapda-local-review-app:latest
+#26 naming to docker.io/library/aapda-local-review-app:latest done
+#26 unpacking to docker.io/library/aapda-local-review-app:latest 0.1s done
+#26 DONE 0.4s
+
+#27 resolving provenance for metadata file
+#27 DONE 0.0s
+ Image aapda-local-review-app Built 
+ Container aapda-local-review-app-1 Recreate 
+ Container aapda-local-review-app-1 Recreated 
+ Container aapda-local-review-app-1 Starting 
+ Container aapda-local-review-app-1 Started 
+ Container aapda-local-review-app-1 Waiting 
+ Container aapda-local-review-app-1 Healthy 
+{"status":"ok","database":"ok","schema":3}
+200

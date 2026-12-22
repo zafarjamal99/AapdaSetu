@@ -16,6 +16,7 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   browser,
 }) => {
   const citizen = await account(browser, "resident");
+  await report(citizen, "Initial citizen observation");
   await report(citizen, "Medical transport", true, false, true);
   await expect(record(citizen, "Medical transport")).toBeVisible();
   const hospital = await account(browser, "care", "hospital");
@@ -42,6 +43,10 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   expect(
     await (await citizen.request.get("/api/hospitals")).json(),
   ).toMatchObject([{ verified: true, available_beds: 5 }]);
+  await expect(admin.getByText(/7 occupied or unavailable/)).toBeVisible();
+  await expect(
+    admin.locator('.leaflet-marker-icon[title="Training hospital"]'),
+  ).toBeAttached();
   await shot(admin, "hospital-review");
   await nav(citizen, "Hospitals");
   await hit(citizen, "Nearby");
@@ -60,10 +65,14 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   await vehicle.getByLabel("Capacity").fill("4");
   await hit(vehicle, "Save vehicle");
   await expect(vehicle).toBeHidden();
+  await rescue.context().setGeolocation({ latitude: 20.31, longitude: 85.84 });
   await hit(rescue, "Share location");
   await expect(rescue.getByText(/Position updated once/)).toBeVisible();
   await hit(rescue, "Mark available");
   await expect(button(rescue, "Mark unavailable")).toBeVisible();
+  await expect(
+    rescue.locator('.leaflet-marker-icon[title="Training van"]'),
+  ).toBeAttached();
   await shot(rescue, "vehicle");
   await hit(admin, "Refresh records");
   await nav(admin, "Incidents");
@@ -76,7 +85,10 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   );
   await expect(admin.getByText(/nearest eligible vehicle/i)).toBeVisible();
   await shot(admin, "allocation");
-  await hit(admin, "Assign");
+  await hit(
+    admin.getByRole("article").filter({ hasText: "Medical transport" }),
+    "Assign",
+  );
   const assignment = admin.getByRole("dialog");
   await expect(assignment.locator("select[name=vehicle]")).not.toHaveValue("");
   await expect(assignment.locator("select[name=center]")).not.toHaveValue("");
@@ -90,6 +102,17 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   await nav(rescue, "Incidents");
   await expect(record(rescue, "Medical transport")).toContainText("Assigned");
   await record(rescue, "Medical transport").click();
+  if (process.env.LIVE_PROVIDERS === "1") {
+    await hit(rescue, "Plan route");
+    await expect(rescue.getByLabel("Start Latitude")).toHaveValue("20.31");
+    await hit(rescue, "Calculate routes");
+    await expect(rescue.locator(".route-choice").first()).toBeVisible({
+      timeout: 35000,
+    });
+    await shot(rescue, "mission-route");
+    await nav(rescue, "Incidents");
+    await record(rescue, "Medical transport").click();
+  }
   await hit(rescue, "Start mission");
   await hit(rescue, "Resolve");
   await expect.poll(beds).toBe(0);
@@ -113,7 +136,11 @@ test("hospital verification, capacity, fleet position, allocation and mission li
   await hit(admin, "Clear notice");
   await expect(button(admin, "Clear notice")).toHaveCount(0);
   await nav(admin, "Administration");
-  const row = admin.locator("form").filter({ hasText: "resident@example.org" });
+  const row = admin
+    .locator("form")
+    .filter({
+      has: admin.getByLabel("Role for resident@example.org", { exact: true }),
+    });
   await row.getByLabel("Role for resident@example.org").selectOption("rescue");
   await hit(row, "Update role");
   await expect(admin.getByText(/Access updated/)).toBeVisible();

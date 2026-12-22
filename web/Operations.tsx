@@ -306,7 +306,8 @@ export function Hospitals({ data }: { data: Context }) {
             <p className="inline">
               <Bed />
               <strong>{beds(h)} free</strong> of {h.total_beds} ·{" "}
-              {h.reserved_beds} reserved
+              {h.reserved_beds} reserved · {h.total_beds - h.available_beds}{" "}
+              occupied or unavailable
             </p>
             <p className="muted">Reported {stamp(h.beds_updated_at)}</p>
             {stale(h.beds_updated_at, 1440) && (

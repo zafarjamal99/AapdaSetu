@@ -66,6 +66,7 @@ export function Report({
             const payload = {
               title: String(form.get("title")).trim(),
               description: String(form.get("description")).trim(),
+              category: form.get("category"),
               severity: sos ? "critical" : form.get("severity"),
               people: Number(form.get("people")),
               needs_beds: form.has("beds"),
@@ -127,6 +128,24 @@ export function Report({
           />
         </label>
         {sos && <Picker value={location} change={setLocation} />}
+        <label>
+          Category
+          <select name="category" defaultValue={edit?.category ?? "other"}>
+            {[
+              "other",
+              "medical",
+              "flood",
+              "fire",
+              "landslide",
+              "storm",
+              "accident",
+            ].map((c) => (
+              <option key={c} value={c}>
+                {words(c)}
+              </option>
+            ))}
+          </select>
+        </label>
         <label>
           Details
           <textarea
@@ -247,7 +266,9 @@ function Detail({
       </div>
       <div>
         <h2>{item.title}</h2>
-        <p className="muted">Reported {stamp(item.created_at)}</p>
+        <p className="muted">
+          {words(item.category)} · Reported {stamp(item.created_at)}
+        </p>
       </div>
       {item.description && <p className="description">{item.description}</p>}
       <div className="lines">
@@ -447,6 +468,7 @@ export function Incidents({
   const [selected, setSelected] = useState<number>();
   const [filter, setFilter] = useState("Active");
   const [search, setSearch] = useState("");
+  const [limit, setLimit] = useState(50);
   const active = data.incidents.filter(isActive);
   const current = data.incidents.find((i) => i.id === selected);
   const items = (
@@ -463,6 +485,8 @@ export function Incidents({
         i.id +
         " " +
         i.status +
+        " " +
+        i.category +
         " " +
         i.severity +
         (i.sos ? " sos" : "")
@@ -506,7 +530,10 @@ export function Incidents({
                   aria-label="Search incidents"
                   placeholder="Search incidents"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setLimit(50);
+                  }}
                 />
               </div>
               <div className="tabs">
@@ -514,14 +541,17 @@ export function Incidents({
                   <button
                     key={f}
                     aria-pressed={filter === f}
-                    onClick={() => setFilter(f)}
+                    onClick={() => {
+                      setFilter(f);
+                      setLimit(50);
+                    }}
                   >
                     {f}
                   </button>
                 ))}
               </div>
             </div>
-            {items.map((i) => (
+            {items.slice(0, limit).map((i) => (
               <button
                 key={i.id}
                 className="list-item"
@@ -538,6 +568,7 @@ export function Incidents({
                   </span>
                 </div>
                 <strong>{i.title}</strong>
+                <span className="muted">{words(i.category)}</span>
                 <div className="spread muted">
                   <span>
                     {stamp(i.updated_at)} · {i.people} affected
@@ -546,6 +577,13 @@ export function Incidents({
                 </div>
               </button>
             ))}
+            {items.length > limit && (
+              <div className="inset">
+                <button onClick={() => setLimit(limit + 50)}>
+                  Show more reports ({limit} of {items.length})
+                </button>
+              </div>
+            )}
             {!items.length && (
               <Blank
                 icon={<ClipboardList />}

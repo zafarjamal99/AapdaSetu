@@ -117,6 +117,10 @@ export default function GeoMap({
       const marker = L.marker([lat, lng], {
         icon: dot,
         title: label,
+        // Higher urgency must stay visible even when multiple reports share a point.
+        zIndexOffset:
+          Math.max(0, ["low", "medium", "high", "critical"].indexOf(kind)) *
+          10000,
         keyboard: !!select,
       }).addTo(group);
       const tooltip = document.createElement("span");

@@ -1,0 +1,523 @@
+
+> aapdasetu@1.0.0 e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [12600]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8746 (Press CTRL+C to quit)
+[WebServer] {"route": "/api/health", "method": "GET", "status": 200, "elapsed_ms": 39.28}
+
+Running 15 tests using 1 worker
+
+(node:31924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 147.37}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 115.14}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 15.68}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 24.27}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 22.56}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 18.46}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 14.92}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 18.4}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 6.41}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 5.5}
+[WebServer] {"route": "/api/logout", "method": "POST", "status": 200, "elapsed_ms": 25.46}
+  ok  1 e2e\accessibility.spec.ts:5:1 › WCAG A/AA automated checks across the workspace (8.6s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 135.75}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 51.14}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 14.94}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 12.99}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 12.41}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 163.74}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 17.3}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.19}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 13.6}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 12.97}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 4.34}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 4.66}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 26.22}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 8.44}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.83}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 20.45}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.17}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.98}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 9.04}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 24.09}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 24.37}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 6.4}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 4.61}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 403, "elapsed_ms": 5.9}
+[WebServer] {"route": "/api/incidents/{key}", "method": "GET", "status": 404, "elapsed_ms": 6.5}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.49}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 7.03}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 19.69}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 19.95}
+  ok  2 e2e\audit-critical.spec.ts:16:1 › map selection, record search and direct role boundaries (3.2s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 128.87}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 18.23}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 7.04}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.25}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 10.78}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.62}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.68}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 8.06}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.11}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 12.56}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 153.34}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 137.15}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 7.07}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 5.66}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 27.09}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 28.97}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 31.33}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.6}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 11.68}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 9.82}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 16.84}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.81}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 25.56}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 26.65}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 27.67}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 29.56}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 8.15}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 8.77}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 13.8}
+  ok  3 e2e\audit-critical.spec.ts:92:1 › ancillary outage cannot hide a received SOS and unknown navigation has a recovery view (4.0s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 141.73}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 133.01}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 42.61}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 15.0}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 14.51}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 13.72}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 20.85}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 175.3}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 16.96}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.85}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 17.32}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 15.23}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.25}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 7.44}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.01}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 22.0}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 8.16}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 9.83}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 8.04}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 10.03}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 4.09}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 10.32}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 12.39}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 11.87}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 13.23}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.9}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.58}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 17.94}
+Automatic cross-session refresh after reporter receipt (ms) 28637
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 6.04}
+[WebServer] {"route": "/api/incidents/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 25.09}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 6.62}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 19.25}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 19.65}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 23.21}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 6.15}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.9}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 12.47}
+  ok  4 e2e\audit-critical.spec.ts:128:1 › location consent, denied fallback, offline report and automatic status propagation (34.0s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 198.47}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 17.64}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 6.3}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 11.29}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 13.4}
+Initial navigation ms 74 DOM ready 73.90000000596046
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 17.71}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.51}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 11.52}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 12.84}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 18.75}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 15.48}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.11}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 10.25}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 12.45}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 10.67}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 11.26}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.96}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.55}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 10.74}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 14.43}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 18.43}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 19.43}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.08}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.91}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.32}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.26}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 12.24}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.53}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.01}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 8.47}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 10.64}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.22}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.97}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.43}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 8.74}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.27}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.24}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 10.23}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 15.27}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.34}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 8.9}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 11.02}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.2}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.37}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 8.97}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 10.5}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.16}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 8.72}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.09}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.73}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.25}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 12.19}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.67}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.24}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 8.26}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 9.15}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 10.72}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 16.34}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 17.07}
+Search to one map marker from 51 (ms) 51
+  ok  5 e2e\audit-critical.spec.ts:180:1 › large list, literal text, load and map response (2.1s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 198.83}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 18.11}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 8.68}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 7.35}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 13.32}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 4.67}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 24.89}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.12}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.69}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 12.99}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 14.65}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 5.27}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 3.75}
+[WebServer] {"route": "/api/incidents/{key}/image", "method": "POST", "status": 200, "elapsed_ms": 50.05}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 6.63}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 13.1}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 15.6}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 3.88}
+  ok  6 e2e\audit-critical.spec.ts:243:1 › interrupted photo retry keeps one incident and one attachment (1.3s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 134.81}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 16.03}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 6.4}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 17.74}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.62}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 4.56}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 5.43}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 19.0}
+  ok  7 e2e\audit-critical.spec.ts:267:1 › Chromium installability and cache scope (537ms)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 126.39}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 20.45}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 9.09}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.95}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 11.07}
+[WebServer] {"route": "/vision", "method": "POST", "status": 200, "elapsed_ms": 151.16}
+[WebServer] {"route": "/vision", "method": "POST", "status": 200, "elapsed_ms": 32.5}
+[WebServer] {"route": "/vision", "method": "POST", "status": 415, "elapsed_ms": 5.39}
+  ok  8 e2e\intelligence.spec.ts:5:1 › local CPU inference and image result clearing (1.4s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 135.95}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 14.88}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 6.41}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 9.34}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 11.05}
+[WebServer] {"route": "/routes", "method": "POST", "status": 200, "elapsed_ms": 1191.26}
+[WebServer] {"route": "/weather", "method": "GET", "status": 200, "elapsed_ms": 1971.53}
+[WebServer] {"route": "/weather", "method": "GET", "status": 200, "elapsed_ms": 4.84}
+Weather repeat ms 8.392 grid 20.275002 85.82501 discharge delta -0.04
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.06}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 7.97}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.39}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 20.91}
+[WebServer] {"route": "/weather", "method": "GET", "status": 200, "elapsed_ms": 5.69}
+[WebServer] {"route": "/routes", "method": "POST", "status": 200, "elapsed_ms": 1053.5}
+  ok  9 e2e\intelligence.spec.ts:53:3 › live road alternatives, weather, river context and offline saved reading (7.4s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 135.01}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 128.62}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 15.25}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 11.23}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 8.82}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 13.72}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 14.83}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 24.13}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 5.3}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 6.47}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 5.04}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 7.77}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 7.06}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 5.31}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 6.5}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 5.92}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 6.07}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 7.26}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 7.85}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 8.27}
+  ok 10 e2e\layout.spec.ts:3:1 › responsive navigation, report forms, theme and keyboard (16.3s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 145.24}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 19.06}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.0}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 23.17}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 19.73}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.45}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 24.37}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 11.28}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 24.31}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 25.9}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.5}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 26.37}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.66}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.77}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 15.4}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 158.4}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 148.11}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 15.22}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 6.59}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.98}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 10.12}
+[WebServer] {"route": "/api/hospitals", "method": "POST", "status": 201, "elapsed_ms": 27.18}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.38}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.37}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 11.83}
+[WebServer] {"route": "/api/hospitals/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 31.83}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 10.64}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 10.68}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 13.49}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 6.52}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 137.72}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 122.15}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 15.11}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 10.08}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 18.08}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 19.81}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 24.63}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 30.83}
+[WebServer] {"route": "/api/hospitals/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 23.92}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.95}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 16.07}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 17.11}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 18.64}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 18.57}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 4.6}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 5.38}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 173.73}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 139.88}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 14.92}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 9.91}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 15.39}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 16.41}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 22.29}
+[WebServer] {"route": "/api/vehicles", "method": "POST", "status": 201, "elapsed_ms": 24.75}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 16.88}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 18.21}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 23.06}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 27.04}
+[WebServer] {"route": "/api/vehicles/{key}/location", "method": "POST", "status": 200, "elapsed_ms": 22.46}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 14.4}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 19.34}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 20.69}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 21.39}
+[WebServer] {"route": "/api/vehicles/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 25.58}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.5}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 19.39}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 21.57}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 26.2}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 6.59}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 9.12}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 12.76}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 14.75}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 19.25}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 4.71}
+[WebServer] {"route": "/api/incidents/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 25.18}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 9.61}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 10.79}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 26.06}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 27.19}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 32.82}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 4.64}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 5.24}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 8.52}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.01}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.75}
+[WebServer] {"route": "/api/incidents/{key}/assign", "method": "POST", "status": 200, "elapsed_ms": 23.71}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 10.02}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 12.06}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 16.49}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.05}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 19.05}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.57}
+[WebServer] {"route": "/api/allocations", "method": "GET", "status": 200, "elapsed_ms": 5.32}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 8.02}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 10.83}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 11.96}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 17.63}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 5.77}
+[WebServer] {"route": "/routes", "method": "POST", "status": 200, "elapsed_ms": 1032.15}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 5.05}
+[WebServer] {"route": "/api/incidents/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 29.11}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 10.15}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 18.25}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 18.74}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 20.34}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 6.17}
+[WebServer] {"route": "/api/incidents/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 24.23}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 24.61}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 20.55}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 31.63}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 32.49}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 39.13}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 16.37}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 6.89}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 10.06}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 14.4}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 5.47}
+[WebServer] {"route": "/hazards", "method": "POST", "status": 201, "elapsed_ms": 23.61}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 13.24}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 21.64}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 23.42}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 23.82}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 23.96}
+[WebServer] {"route": "/hazards/{key}", "method": "DELETE", "status": 200, "elapsed_ms": 24.35}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 8.24}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 15.17}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 19.17}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 17.89}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 18.83}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 7.35}
+[WebServer] {"route": "/api/users/{key}", "method": "PATCH", "status": 200, "elapsed_ms": 27.26}
+[WebServer] {"route": "/api/vehicles", "method": "GET", "status": 200, "elapsed_ms": 12.36}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 14.32}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 16.66}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 200, "elapsed_ms": 17.56}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 23.04}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 401, "elapsed_ms": 17.46}
+[WebServer] {"route": "/api/audit", "method": "GET", "status": 200, "elapsed_ms": 8.06}
+  ok 11 e2e\operations.spec.ts:15:1 › hospital verification, capacity, fleet position, allocation and mission lifecycle (15.8s)
+[WebServer] {"route": "/api/me", "method": "GET", "status": 401, "elapsed_ms": 20.52}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 151.1}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 8.62}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 16.65}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 16.77}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.19}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 25.78}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.55}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.87}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 13.64}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 19.58}
+[WebServer] {"route": "/api/incidents/{key}/image", "method": "POST", "status": 200, "elapsed_ms": 27.95}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 10.35}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.25}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 20.7}
+[WebServer] {"route": "/api/incidents/{key}/history", "method": "GET", "status": 200, "elapsed_ms": 9.42}
+[WebServer] {"route": "/api/incidents/{key}/image", "method": "GET", "status": 200, "elapsed_ms": 17.96}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.32}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 29.08}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.69}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 13.36}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 13.3}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 5.4}
+[WebServer] {"route": "/api/logout", "method": "POST", "status": 200, "elapsed_ms": 13.81}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 154.44}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 8.37}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 11.07}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 12.73}
+[WebServer] {"route": "/api/users", "method": "GET", "status": 403, "elapsed_ms": 6.3}
+  ok 12 e2e\reports.spec.ts:17:1 › citizen registration, photo report, SOS receipt and new session (2.4s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 144.09}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 15.67}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 8.79}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.06}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 8.42}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.2}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 8.52}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 15.03}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 3.86}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 30.69}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 13.67}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 50.58}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.51}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 20.29}
+[WebServer] {"route": "/api/incidents/{key}/image", "method": "POST", "status": 200, "elapsed_ms": 10.66}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 8.36}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 8.86}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 13.7}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 51.82}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 55.22}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 5.8}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 8.33}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 18.52}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 20.16}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 4.6}
+  ok 13 e2e\reports.spec.ts:51:1 › offline reload, queued SOS with photo, reconnect and single receipt (1.4s)
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 125.65}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 7.21}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 10.16}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 28.25}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 26.4}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 4.85}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 10.43}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 12.12}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 11.63}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 13.17}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 5.71}
+[WebServer] {"route": "/api/register", "method": "POST", "status": 201, "elapsed_ms": 171.33}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 9.39}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 403, "elapsed_ms": 5.21}
+[WebServer] {"route": "/api/login", "method": "POST", "status": 200, "elapsed_ms": 161.64}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 7.05}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 9.15}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 9.04}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 20.57}
+[WebServer] {"route": "/api/me", "method": "GET", "status": 200, "elapsed_ms": 6.78}
+[WebServer] {"route": "/api/incidents", "method": "POST", "status": 200, "elapsed_ms": 5.55}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 29.05}
+[WebServer] {"route": "/hazards", "method": "GET", "status": 200, "elapsed_ms": 19.27}
+[WebServer] {"route": "/api/hospitals", "method": "GET", "status": 200, "elapsed_ms": 20.21}
+[WebServer] {"route": "/api/incidents", "method": "GET", "status": 200, "elapsed_ms": 21.86}
+  ok 14 e2e\reports.spec.ts:89:1 › lost response, account switch and safe retry retain a single database row (1.6s)
+[WebServer] {"route": "unmatched", "method": "POST", "status": 429, "elapsed_ms": 0.1}
+  x  15 e2e\reports.spec.ts:124:1 › a pending photo cannot block SOS and denied storage permits online reporting (180ms)
+
+
+  1) e2e\reports.spec.ts:124:1 › a pending photo cannot block SOS and denied storage permits online reporting 
+
+    Error: {"detail":"Too many requests. Try again in a minute."}
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+       at helpers.ts:55
+
+      53 |     headers,
+      54 |   });
+    > 55 |   expect(response.ok(), await response.text()).toBeTruthy();
+         |                                                ^
+      56 |   if (role !== "citizen") {
+      57 |     const path = process.env.TEST_DATABASE!;
+      58 |     if (dirname(path) !== resolve(".e2e"))
+        at account (C:\Users\KIIT\Documents\Codex\2026-12-14\new-chat\outputs\AapdaSetu\e2e\helpers.ts:55:48)
+        at C:\Users\KIIT\Documents\Codex\2026-12-14\new-chat\outputs\AapdaSetu\e2e\reports.spec.ts:127:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\reports-a-pending-photo-ca-d91d3-ge-permits-online-reporting\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\reports-a-pending-photo-ca-d91d3-ge-permits-online-reporting\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\reports-a-pending-photo-ca-d91d3-ge-permits-online-reporting\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\reports-a-pending-photo-ca-d91d3-ge-permits-online-reporting\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e\reports.spec.ts:124:1 › a pending photo cannot block SOS and denied storage permits online reporting 
+  14 passed (1.8m)

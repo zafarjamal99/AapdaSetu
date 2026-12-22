@@ -232,3 +232,20 @@ def test_stale_mission_edit_cannot_release_dispatched_vehicle(actor):
     expect(admin.patch(path, json={"status": "resolved", "expected_updated_at": version}), 409)
     assert expect(admin.get(path)) == current
     assert expect(admin.get("/api/vehicles"))[0]["status"] == "in_progress"
+
+
+def test_no_vehicle_or_no_free_beds_leaves_mission_unassigned(actor, conn):
+    admin = actor("coordinator", "admin")
+    owner = actor("ambulance", "rescue")
+    incident = acknowledge(admin, owner, needs_beds=True)
+    first = expect(admin.get("/api/allocations"))[0]
+    assert first["vehicle_id"] is None and "No free operator" in first["reason"]
+    register_vehicle(owner)
+    expect(admin.post("/api/hospitals", json={**HOSPITAL, "available_beds": 0}), 201)
+    expect(admin.patch("/api/hospitals/1", json={"verified": True}))
+    second = expect(admin.get("/api/allocations"))[0]
+    assert second["hospital_id"] is None and "No verified hospital" in second["reason"]
+    expect(owner.post(incident + "/assign", json={"vehicle_id": 1, "hospital_id": 1}), 409)
+    assert expect(admin.get(incident))["status"] == "acknowledged"
+    assert conn.execute("SELECT reserved_beds FROM hospitals").fetchone()[0] == 0
+    assert conn.execute("SELECT status FROM vehicles").fetchone()[0] == "available"

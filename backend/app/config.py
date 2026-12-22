@@ -2,6 +2,7 @@
 
 import os
 from dataclasses import dataclass
+from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -19,6 +20,7 @@ class Config:
     db: Path
     production: bool
     origin: str
+    trusted_proxy: str = ""
 
     @classmethod
     def read(cls):
@@ -48,7 +50,16 @@ class Config:
         path = Path(os.environ.get("AAPDA_DB", "data/aapda.sqlite3")).resolve()
         if path.is_dir() or is_public_path(path):
             raise ValueError("AAPDA_DB must point to a private file outside public and dist")
-        return cls(path, production, origin)
+        proxy = os.environ.get("AAPDA_TRUSTED_PROXY", "")
+        if proxy:
+            try:
+                address = ip_address(proxy)
+                if not (address.is_private and not address.is_unspecified and "%" not in proxy):
+                    raise ValueError
+                proxy = str(address)
+            except ValueError as exc:
+                raise ValueError("AAPDA_TRUSTED_PROXY requires one private proxy IP") from exc
+        return cls(path, production, origin, proxy)
 
     @property
     def cookie(self):

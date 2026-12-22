@@ -19,6 +19,7 @@ router = APIRouter(prefix="/api")
 Title = Annotated[str, Field(min_length=1, max_length=120)]
 Description = Annotated[str, Field(max_length=2000)]
 Note = Annotated[str, Field(max_length=500)]
+Category = Literal["medical", "flood", "fire", "landslide", "storm", "accident", "other"]
 Severity = Literal["low", "medium", "high", "critical"]
 TRANSITIONS = {
     "reported": {"acknowledged"},
@@ -36,12 +37,14 @@ class Report(Position):
     sos: StrictBool = False
     people: Capacity = 1
     needs_beds: StrictBool = False
+    category: Category = "other"
 
 
 class Changes(Versioned):
     title: Title | None = None
     description: Description | None = None
     severity: Severity | None = None
+    category: Category | None = None
     lat: Latitude | None = None
     lng: Longitude | None = None
     people: Capacity | None = None
@@ -111,7 +114,9 @@ def create(body: Report, con: DB, user: User):
     with transaction(con):
         uid = user["id"]
         client = str(body.client_id)
-        digest = sha256(body.model_dump_json().encode()).hexdigest()
+        # Preserve receipts for clients retrying an outstanding pre-category upload.
+        omit = {"category"} if body.category == "other" else set()
+        digest = sha256(body.model_dump_json(exclude=omit).encode()).hexdigest()
         found = con.execute(
             "SELECT id,request_digest FROM incidents WHERE reporter_id=? AND client_id=?",
             (uid, client),
@@ -124,7 +129,7 @@ def create(body: Report, con: DB, user: User):
         severity = "critical" if body.sos else body.severity
         key = con.execute(
             "INSERT INTO incidents(client_id,reporter_id,request_digest,title,description,severity,lat,lng,"
-            "sos,people,needs_beds,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "sos,people,needs_beds,created_at,updated_at,category) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 client,
                 uid,
@@ -139,6 +144,7 @@ def create(body: Report, con: DB, user: User):
                 body.needs_beds,
                 stamp,
                 stamp,
+                body.category,
             ),
         ).lastrowid
         audit(
@@ -147,7 +153,12 @@ def create(body: Report, con: DB, user: User):
             "incident",
             key,
             "reported",
-            {"severity": severity, "sos": body.sos, "people": body.people},
+            {
+                "severity": severity,
+                "sos": body.sos,
+                "people": body.people,
+                "category": body.category,
+            },
         )
         return incident(key, con, user)
 

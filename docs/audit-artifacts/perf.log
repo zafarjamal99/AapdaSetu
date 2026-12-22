@@ -1,0 +1,18 @@
+/api/health n=100 median=8.46 ms p95=10.03 ms size=42 bytes
+/api/incidents n=100 median=10.39 ms p95=12.38 ms size=19532 bytes
+Windows-10-10.0.26300-SP0 AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD 16 threads 3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)] sqlite 3.45.1
+1 incident RSS MiB 87.94
+50 rows ['SEARCH i USING INDEX incidents_reporter (reporter_id=?)', 'CORRELATED SCALAR SUBQUERY 1', 'SEARCH a USING INTEGER PRIMARY KEY (rowid=?)']
+SELECT+fetch n 40 ms median/p95 0.14 0.16 RSS MiB 88.14
+GET /api/incidents n 20 ms median/p95 6.49 9.13 RSS MiB 88.32
+response bytes 19392
+2500 rows ['SEARCH i USING INDEX incidents_reporter (reporter_id=?)', 'CORRELATED SCALAR SUBQUERY 1', 'SEARCH a USING INTEGER PRIMARY KEY (rowid=?)']
+SELECT+fetch n 40 ms median/p95 12.42 13.91 RSS MiB 95.3
+GET /api/incidents n 20 ms median/p95 42.56 67.33 RSS MiB 98.33
+response bytes 973894
+dog n 30 ms median/p95 21.51 22.06 RSS MiB 130.09
+CPU seconds 1.203 wall seconds 0.633 CPU % of one logical core 190.2
+detections [('dog', 0.8285), ('car', 0.8094), ('bicycle', 0.808)]
+blank n 30 ms median/p95 21.58 21.84 RSS MiB 131.35
+CPU seconds 1.281 wall seconds 0.648 CPU % of one logical core 197.7
+detections []

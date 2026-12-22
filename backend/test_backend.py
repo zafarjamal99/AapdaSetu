@@ -30,7 +30,7 @@ from backend.testing import (
 
 
 def test_health_openapi_and_no_seed_data(server, conn, actor):
-    assert expect(server.get("/api/health")) == {"status": "ok", "schema": 2, "database": "ok"}
+    assert expect(server.get("/api/health")) == {"status": "ok", "schema": 3, "database": "ok"}
     assert "/api/incidents" in expect(server.get("/openapi.json"))["paths"]
     assert "/api/incidents" in server.get("/docs").text
     client = actor("new")
@@ -252,3 +252,98 @@ def test_image_privacy_validation_and_retry(actor):
     assert r.headers["content-type"] == "image/jpeg" and b"private" not in r.content
     expect(other.get(path), 404)
     assert len(expect(owner.get("/api/incidents/1/history"))) == 2
+
+
+def test_proxy_budget_only_for_configured_peer(monkeypatch, server):
+    for bad in ("*", "0.0.0.0", "127.0.0.1/8", "8.8.8.8"):
+        monkeypatch.setenv("AAPDA_TRUSTED_PROXY", bad)
+        with pytest.raises(ValueError, match="TRUSTED_PROXY"):
+            Config.read()
+    monkeypatch.setenv("AAPDA_TRUSTED_PROXY", "127.0.0.1")
+
+    def check(peer, expected):
+        with TestClient(create_app(), headers=HEADERS, client=(peer, 3333)) as edge:
+            for i in range(21):
+                headers = {"X-Aapda-Client-IP": "192.0.2.1" if i < 20 else "192.0.2.2"}
+                expect(
+                    edge.post("/api/login", json={}, headers=headers), 422 if i < 20 else expected
+                )
+            expect(
+                edge.post("/api/login", json={}, headers={"X-Aapda-Client-IP": "192.0.2.1"}), 429
+            )
+
+    check("127.0.0.1", 422)
+    check("127.0.0.2", 429)
+
+
+def test_category_round_trip_and_retries(actor, conn):
+    owner = actor("category")
+    original = report()
+    row = expect(owner.post("/api/incidents", json=original))
+    assert row["category"] == "other"
+    assert expect(owner.post("/api/incidents", json=dict(original, category="other"))) == row
+    expect(owner.post("/api/incidents", json=dict(original, category="fire")), 409)
+    expect(owner.post("/api/incidents", json=report(category="unsupported")), 422)
+    new = expect(
+        owner.patch(
+            "/api/incidents/1", json={"category": "flood", "expected_updated_at": row["updated_at"]}
+        )
+    )
+    assert (
+        new["category"] == conn.execute("SELECT category FROM incidents").fetchone()[0] == "flood"
+    )
+
+
+def test_unavailable_database_and_sanitized_log(server, monkeypatch):
+    from backend.app import db
+
+    def offline(*args):
+        raise sqlite3.OperationalError("private filesystem path")
+
+    monkeypatch.setattr(db, "connect", offline)
+    response = server.get("/api/health")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Database unavailable. Retry shortly."}
+
+
+def test_upgrade_existing_v2_outbox(tmp_path, monkeypatch):
+    from hashlib import sha256
+
+    from backend.app.db import MIGRATIONS
+
+    path = tmp_path / "legacy.db"
+    monkeypatch.setenv("AAPDA_DB", str(path))
+    monkeypatch.setenv("AAPDA_ENV", "development")
+    monkeypatch.delenv("AAPDA_ORIGIN", raising=False)
+    # Apply the first two real migrations and create a session on that database.
+    con = sqlite3.connect(path)
+    for script in MIGRATIONS[:2]:
+        con.executescript(script.read_text(encoding="utf-8"))
+    con.execute("PRAGMA user_version=2")
+    client = TestClient(create_app(), headers=HEADERS)
+    expect(client.post("/api/register", json=credentials("legacy")), 201)
+    payload = report()
+    old = dict(
+        **POSITION,
+        client_id=payload["client_id"],
+        title=payload["title"],
+        description="",
+        severity="high",
+        sos=False,
+        people=1,
+        needs_beds=False,
+    )
+    digest = sha256(json.dumps(old, separators=(",", ":")).encode()).hexdigest()
+    con.execute(
+        """INSERT INTO incidents(client_id,reporter_id,request_digest,title,description,severity,lat,lng,sos,people,needs_beds,created_at,updated_at)
+         VALUES (?,1,?,?,'','high',20.2961,85.8245,0,1,0,'2026-01-01','2026-01-01')""",
+        (payload["client_id"], digest, payload["title"]),
+    )
+    con.commit()
+    migrate(path)
+    upgraded = expect(client.post("/api/incidents", json=payload))
+    assert upgraded["category"] == "other" and upgraded["id"] == 1
+    assert con.execute("SELECT count(*) FROM incidents").fetchone()[0] == 1
+    assert con.execute("PRAGMA foreign_key_check").fetchall() == []
+    con.close()
+    client.close()

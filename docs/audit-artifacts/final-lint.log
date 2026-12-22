@@ -1,0 +1,4 @@
+
+> aapdasetu@1.0.0 lint
+> eslint web e2e playwright.config.ts vite.config.ts --max-warnings 0
+

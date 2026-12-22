@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\KIIT\Documents\Codex\2026-12-14\new-chat\outputs\AapdaSetu\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\KIIT\Documents\Codex\2026-12-14\new-chat\outputs\AapdaSetu
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.10
+collecting ... collected 10 items / 9 deselected / 1 selected
+
+backend/test_operations.py::test_no_vehicle_or_no_free_beds_leaves_mission_unassigned PASSED [100%]
+
+======================= 1 passed, 9 deselected in 1.05s =======================
