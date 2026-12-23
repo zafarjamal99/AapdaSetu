@@ -1,6 +1,8 @@
 # AapdaSetu public deployment report
 
-**DEPLOYMENT BLOCKED** · 23 December 2026. Microsoft Azure CLI 2.94.1 is installed, and the official interactive sign-in was launched. The CLI has not returned a student subscription. This attempt created no Azure resources. The public frontend is up and the API is unavailable. [Public site](https://aapdasetu-six.vercel.app/) · [HTTP and browser evidence](audit-artifacts/azure-baseline.md)
+**DEPLOYMENT BLOCKED** · 23 December 2026. Microsoft Azure CLI 2.94.1 is installed. The official interactive sign-in finished with “No subscriptions found” for the signed-in account. A subsequent subscription list was empty. The Azure portal also requires sign-in in the in-app browser. Access to the account and directory holding an active Azure for Students subscription is required. This attempt created no Azure resources. The public frontend is up and the API is unavailable. [Public site](https://aapdasetu-six.vercel.app/) · [HTTP and browser evidence](audit-artifacts/azure-baseline.md)
+
+The pushed checkpoint is `b2e6cf2` on `deployment/azure-students`. Its existing GitHub Actions run passed frontend lint, types, unit tests, production build, Python lint/format and backend tests. The browser run reported 12 passed and two failed. The operations case encountered HTTP 429 on registration. The citizen reporting case timed out waiting for the report button. Deployment remains gated on resolving and rerunning these failures. Later dependency-audit and Docker stages were skipped by CI. [Workflow evidence](https://github.com/zafarjamal99/AapdaSetu/actions/runs/51315228860)
 
 | Check | Observed result |
 |---|---|
@@ -31,7 +33,7 @@ flowchart LR
 
 ## Resume
 
-1. Complete the official Microsoft browser sign-in and MFA. If the browser flow has expired, run `az login` in a new PowerShell window. No credentials are needed in chat.
+1. Sign in to the Azure portal with the account holding the active student subscription, complete MFA and student activation if required, and verify the subscription is visible. Then authenticate that account through `az login`. No credentials are needed in chat.
 2. Select the enabled student subscription and inspect benefits, quotas and policies. Keep spending protection enabled. Inspect actual remaining monthly free meters and approve the full forecast against the $5 limit before provisioning. Prefer the eligible Indian region with the lowest total cost. Recheck eligible regions when Azure returns a placement failure.
 3. Provision the scoped resources, deploy a reviewed commit, and verify direct TLS, schema 3 and anonymous 401. Generate and publish the Vercel rewrite using the existing Git integration. A live backend URL is required for this step.
 4. Run public Playwright and the read-only Azure SQLite receipt check. Repeat on service/container restart, VM reboot and redeploy. Run provider and staff journeys, record live timings, backup/restore evidence, inventory and cost information, then update this verdict. [Deployment, update, rollback, backup and recovery commands](AZURE_DEPLOYMENT.md)
