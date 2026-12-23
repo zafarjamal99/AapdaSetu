@@ -1,5 +1,7 @@
 # Azure migration verification
 
+The initial 404 baseline below was superseded by the successful [live Azure deployment verification](azure-live-verification.md) on 23 December 2026. Retained for comparison.
+
 Collected on 2026-12-23 around 10:51 UTC from Git checkpoint `f27c80f`.
 
 | Target | Observation |

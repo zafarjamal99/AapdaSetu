@@ -1,6 +1,6 @@
 # Additional public feature checks
 
-**Status on 23 December 2026:** pending. The public API returned 404. Run these checks on the Vercel URL after the [public smoke test](azure-baseline.md) passes. The existing Playwright suite starts a disposable local database and promotes accounts locally. Running it again does not verify the public service.
+**Status on 23 December 2026:** the public software checks below passed on the Vercel URL following Azure deployment. Captured results are in [live verification](azure-live-verification.md). The steps below remain the repeatable operator guide. The existing Playwright suite uses a disposable local database, so public evidence is recorded separately.
 
 Use the smoke test’s synthetic citizen in a fresh browser profile. Its email is `azure-qa-<QA marker>@example.invalid`; the test password remains in the operator's shell. Use only the fixtures below. Record UTC time, UI action, HTTP status, elapsed time and the specified evidence. Avoid saving headers, full response bodies, session storage or screenshots containing unrelated records.
 

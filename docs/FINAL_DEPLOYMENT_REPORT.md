@@ -1,39 +1,48 @@
-# AapdaSetu public deployment report
+# AapdaSetu deployment report
 
-**DEPLOYMENT BLOCKED** · 23 December 2026. Microsoft Azure CLI 2.94.1 is installed. The official interactive sign-in finished with “No subscriptions found” for the signed-in account. A subsequent subscription list was empty. The Azure portal also requires sign-in in the in-app browser. Access to the account and directory holding an active Azure for Students subscription is required. This attempt created no Azure resources. The public frontend is up and the API is unavailable. [Public site](https://aapdasetu-six.vercel.app/) · [HTTP and browser evidence](audit-artifacts/azure-baseline.md)
+**CORE APPLICATION DEPLOYED — SOME FEATURES LIMITED** · Verified on 23 December 2026 UTC.
 
-The pushed checkpoint is `b2e6cf2` on `deployment/azure-students`. Its existing GitHub Actions run passed frontend lint, types, unit tests, production build, Python lint/format and backend tests. The browser run reported 12 passed and two failed. The operations case encountered HTTP 429 on registration. The citizen reporting case timed out waiting for the report button. Deployment remains gated on resolving and rerunning these failures. Later dependency-audit and Docker stages were skipped by CI. [Workflow evidence](https://github.com/zafarjamal99/AapdaSetu/actions/runs/51315228860)
+The existing supported application is running on Azure and connected to the original Vercel URL. Public authentication, incident reporting and SQLite persistence passed. Hardware-dependent features and field suitability retain the limitations recorded in the earlier audit. [Public verification evidence](audit-artifacts/azure-live-verification.md)
 
-| Check | Observed result |
+| Item | Verified result |
 |---|---|
-| Frontend | HTTP 200. Chromium rendered the sign-in form. Vercel's API identifies Git deployment `f27c80f` as READY for production. The existing project is linked to GitHub `main`. |
-| Public API and authentication | `GET /api/health` and `GET /api/me` returned HTTP 404, text/plain, with Vercel `NOT_FOUND`. No Azure upstream or API rewrite exists in the deployed project. The expected anonymous response from FastAPI is HTTP 401. |
-| Public sign-in, reports and persistence | No public test account or incident receipt was created. Service/container restart, Azure VM reboot and redeploy verification require one successful public submission. |
-| Azure account and costs | Azure for Students is the requested offer. Actual offer, permissions, remaining credit, expiry, spending protection, free meter balances, quotas, billing and resource inventory await authenticated inspection. No resource-creation, upgrade or payment operation was issued. |
-| Backend URL, region, VM size, CPU and RAM | No deployed Azure endpoint or allocations. First candidate is Central India, Standard_B2ats_v2, 2 vCPU and 1 GiB. Actual eligibility and available capacity determine selection. |
-| Local control | Existing backend returned HTTP 200 with `{"status":"ok","database":"ok","schema":3}`. Docker reported 66.96 MiB and 0.22% CPU at sampling time. The SQLite file passed a read-only integrity check and uses WAL. |
-| Independent verification of test harness | An isolated HTTPS instance accepted browser registration, sign-in and a low-severity incident. The citizen received HTTP 403 on the staff endpoint and could sign in again and read the original incident after an application restart. The separate container rehearsal checked snapshot, restore and the exact synthetic receipt. |
-| Features and AI | Earlier local audit verified real CPU ONNX inference and live provider calls. Public weather, routing, map, hospital/fleet, status polling, offline replay and inference await a working Azure backend. The local performance log includes a process RSS sample of 131.35 MiB after inference. [Local audit](FINAL_FUNCTIONALITY_AUDIT.md) · [Public verification steps](audit-artifacts/azure-feature-checks.md) |
-| Security and performance | Local source and container checks cover host-only secure cookies, role enforcement, private attachments, loopback binding and non-root ownership. Caddy parsed the Azure configuration. Actual Azure certificate, ports, firewall, effective rate limiting, filesystem, running release, CPU, memory peak, startup, database/API latency and bandwidth remain unmeasured. |
-| Inventory | Planned group `rg-aapdasetu`, one VM and OS disk, NIC, NSG, VNet and public IP. No matching Azure resources were created by this execution. Account-wide inventory and observed charges require sign-in. |
-| Monthly estimate and lifetime | Estimated $3.72 in student credits for a 31-day month **if** both the VM and P6 free meters cover the full month, IPv4 is charged and light egress fits the remaining allowance. Compute-only coverage with an E4 exceeds the $5 cap. Available balance, actual spend and account-specific deployment lifetime remain unknown. [Five-region cost comparison](AZURE_COST_REPORT.md) |
-
-## Proposed deployment path
+| Public frontend | https://aapdasetu-six.vercel.app/ |
+| Public backend | https://aapdasetu-d23e9368.eastasia.cloudapp.azure.com/ — API paths are served here |
+| Subscription | Enabled Azure for Students, Owner access, spending protection On |
+| Hosting | East Asia, Ubuntu 24.04 x64, Standard_B2ats_v2, 2 vCPU, 1 GiB RAM |
+| Storage | One attached 64 GiB P6 Premium_LRS OS disk. Private persistent SQLite bind mount, schema 3, WAL. Photos are private database blobs. |
+| Inventory | rg-aapdasetu contains vm-aapdasetu, os-aapdasetu, nic-aapdasetu, pip-aapdasetu, nsg-aapdasetu and vnet-aapdasetu. One project budget is configured. |
+| Release | Backend image 8519cb921afbbdbe043e45858aca88777fe2cdf9. Same Vercel production Git revision was READY with the API rewrite. |
+| Health | Public and direct HTTPS returned HTTP 200 with `{"status":"ok","database":"ok","schema":3}`. Anonymous public `/api/me` returned HTTP 401. |
+| Public citizen journey | Headless Chromium registered QA account 2, signed out/in, checked the secure HttpOnly host-only SameSite=Strict cookie and reload persistence, submitted low-severity synthetic incident 1, retrieved it and verified staff denial. |
+| Mandatory persistence | Exact Azure SQLite receipt matched. Fresh public sign-in and receipt retrieval passed after container restart, controlled redeployment and VM restart. Post-reboot SQLite integrity/schema/WAL and the original private attachment passed direct checks. |
+| Backup and recovery | Online cloud snapshot validated and copied to private local storage. A separate local restored file passed integrity, retained original receipt 1 and had zero sessions. Production records stayed in place. |
+| Public staff workflow | Dedicated QA roles verified hospital review, capacity, vehicle/location, allocation, bed reservation/release, mission progression and audit history. Staff test incident 3 resolved, test hospital unverified and vehicle unavailable afterward. |
+| Public offline and live updates | Real offline reload and queue produced exactly one synchronized receipt 2. Staff acknowledgment appeared automatically in 29,234 ms. API responses were absent from the service-worker cache. No JavaScript exceptions were observed. |
+| Public maps and providers | 15 OSM tiles loaded. Weather and river returned live results, stale=false, three forecast days. OSRM returned two routes, first 4,207.9 m and 426.6 s with 114 points. |
+| Public CPU inference and images | Icon produced zero detections in 23.93 ms. Dog photograph produced dog, bicycle and car in 20.60 ms. Upload and private JPEG retrieval passed, 6,351 bytes. |
+| Internal SOS | Clearly labeled synthetic receipt 4 was forced critical and then resolved. No external emergency channel was contacted. |
+| Tests | CI 51405818681 completed successfully with 51 Python, 11 frontend and 17 browser cases, lint/types/build, dependency audits and Docker build/health. Separate affected-suite local rerun passed all five cases. |
+| Performance | Container readiness 2.920 s initially and 2.383 s on redeploy. One sample showed 60.86 MiB working memory, 215,715,840-byte cgroup peak, CPU 0.09% and loopback health 2.528 ms. Post-reboot sample showed 154.1 MiB, CPU 0.58%, 539 MiB host memory available. Disk use was 3.0 GiB of 61 GiB. These are demonstration samples. |
+| Security | Valid public TLS, password SSH disabled, SSH source restricted to one administrator /32, public HTTP/HTTPS only, app bound to loopback, UID/GID 10001, read-only application root and restart policy enabled. SQLite mode 0600, owned by UID 10001. Docker, Caddy and unattended updates were active after reboot. |
+| Dependency exception | Pillow 13.0.0 retains CVE-2026-137940. Its affected ImageMath operation is unused and uploads accept JPEG/PNG with RGB normalization. Fixed 13.1.0 was absent from PyPI. One reviewed advisory exception is documented in SECURITY.md. Other Python audit findings were absent and npm audit found zero vulnerabilities. |
+| Cost and lifetime | Initial observed credit $100/$100, December cost $0, expiry 23 December 2027. Forecast $3.72 student credit per 31-day month while verified compute/P6 allowances apply and demonstration egress fits the available free allowance. Current offer limits deployment to at most 12 months before renewal/migration. [Cost audit](AZURE_COST_REPORT.md) |
 
 ```mermaid
 flowchart LR
     browser[Browser] -->|HTTPS| vercel[Vercel frontend]
-    vercel -. "Pending /api/* rewrite" .-> caddy[Caddy on Azure VM]
+    vercel -->|API rewrite over HTTPS| caddy[Caddy on Azure VM]
     caddy -->|loopback| api[FastAPI single worker]
-    api --> db[(SQLite and private photos on managed disk)]
-    api --> model[Local CPU ONNX model]
+    api --> db[(Persistent SQLite and private photos)]
+    api --> model[ONNX CPU model]
     api --> providers[Weather and routing providers]
-    db --> backup[Private off-host recovery copy]
+    db --> backup[Private off-host backup]
 ```
 
-## Resume
+[Deployment, maintenance, backup and recovery commands](AZURE_DEPLOYMENT.md) · [Successful CI run](https://github.com/zafarjamal99/AapdaSetu/actions/runs/51405818681)
 
-1. Sign in to the Azure portal with the account holding the active student subscription, complete MFA and student activation if required, and verify the subscription is visible. Then authenticate that account through `az login`. No credentials are needed in chat.
-2. Select the enabled student subscription and inspect benefits, quotas and policies. Keep spending protection enabled. Inspect actual remaining monthly free meters and approve the full forecast against the $5 limit before provisioning. Prefer the eligible Indian region with the lowest total cost. Recheck eligible regions when Azure returns a placement failure.
-3. Provision the scoped resources, deploy a reviewed commit, and verify direct TLS, schema 3 and anonymous 401. Generate and publish the Vercel rewrite using the existing Git integration. A live backend URL is required for this step.
-4. Run public Playwright and the read-only Azure SQLite receipt check. Repeat on service/container restart, VM reboot and redeploy. Run provider and staff journeys, record live timings, backup/restore evidence, inventory and cost information, then update this verdict. [Deployment, update, rollback, backup and recovery commands](AZURE_DEPLOYMENT.md)
+Public software deployment has no remaining account-access blocker. No payment method, Pay-As-You-Go upgrade or spending-protection removal was performed. Forecasted infrastructure consumption uses student benefits. Mature discounted charges remain subject to billing reporting. The Cost Management query API rejected the offer type, and the new budget's currency field was initially empty. Inspect its populated currency and account usage in billing.
+
+The application remains an educational portfolio system. Ordinary object detection, modelled weather and route advice retain their documented scope. Physical mesh/BLE, external emergency dispatch and field validation require separate resources or validation recorded in FINAL_FUNCTIONALITY_AUDIT.md. The single VM interrupts service during updates or outages. Keep private backups and renew or migrate before the observed benefit expiry. Replace Pillow with the fixed released wheel and remove the scoped advisory exception when available.
+
+QA accounts and synthetic audit records remain identifiable. The original restart receipt is retained for future recovery checks. Credentials and cloud backup files are stored privately outside Git.

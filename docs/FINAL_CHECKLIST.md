@@ -1,5 +1,7 @@
 # AapdaSetu functionality checklist
 
+Azure live follow-up, 23 December 2026. Deployment row 27.16 is now verified for the supported software. Public Vercel health is 200 and anonymous me is 401. Public authentication/reporting, cloud SQLite receipt, restart/redeploy/VM-restart persistence, private backup restoration, real providers, CPU inference, hospital/fleet/dispatch roles and offline synchronization passed. The historical audit tally below is preserved for its original scope. Current evidence, costs and dependency exception are in [the live deployment report](FINAL_DEPLOYMENT_REPORT.md) and [public evidence](audit-artifacts/azure-live-verification.md).
+
 **358 of 383 applicable checks passed (93.47%).** PASS 358 · NOT APPLICABLE 11 · PARTIAL 8 · BLOCKED 17.
 
 Public deployment follow-up for 27.16 (BLOCKED). The owner authorized deployment. Both Always Free VM launch requests in the Mumbai home region returned out-of-capacity errors. The Vercel frontend returned HTTP 200, and the health and session routes returned HTTP 404. Public sign-in and incident submission await a running backend.
