@@ -1,5 +1,11 @@
 # Progress · 14 December 2026
 
+## Azure VM preparation · 23 December 2026
+
+Isolated regression run passed 54 Python tests, 11 frontend tests, 14 default Chromium cases, Ruff, TypeScript, ESLint and the production build. Docker engine offline. Next verify container restart, TLS, provider access and disk persistence on an authorized VM. Extended live scenarios were not rerun in this checkpoint.
+
+Added a production Compose overlay for a single Linux VM and a local deployment check for the built shell, existing database, model and provider configuration. Verified Compose merge and rejection of a missing origin. A production-mode TestClient exercise preserved one synthetic SOS through app restart and snapshot recovery. No cloud resources provisioned. See [deployment instructions](DEPLOYMENT.md).
+
 **Local release verified.** Application checkpoint 71d33c3 on main. The final documentation commit follows it. Use git log -1 --oneline for the report revision. The original source is 834a147. No external push or public deployment.
 
 - Completed the source audit, architecture, two database migrations, authenticated operations, weather and routing integration, CPU inference, responsive PWA, outbox, tests, backup tooling, Docker, CI configuration, review fixes and visual evidence.
