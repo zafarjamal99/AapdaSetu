@@ -1,5 +1,11 @@
 # Progress · 14 December 2026
 
+## Azure branch integration · 24 December 2026
+
+Based on main b3a1069, including the latest Azure verification report. Retained the Vercel rewrite, Azure operator scripts, per-spec browser isolation, extended tests and failure artifacts. Applied the readiness CLI, registration assertion and OpenCV migration. Removed the Pillow audit exclusion. No live data or infrastructure changes.
+
+Isolated verification passed 55 Python tests, 11 frontend tests and 17 Chromium cases with EXTENDED_AUDIT enabled per spec. Ruff, lint, types, build, pip check, model verification, pip-audit, npm audit, both Compose configurations, local deployment checks and the read-only public probe passed. Docker Desktop could not start. Confirm container build and health in hosted CI before merge. Live-provider browser scenarios and production writes were outside this run.
+
 ## GitHub Actions run 11 · 23 December 2026
 
 All three hosted browser groups passed. The audit stopped on Pillow 13.0.0 (CVE-2026-137940). PyPI did not offer the patched 13.1.0 release. Replaced Pillow with headless OpenCV 5.1.0.95 for uploads, inference and fixtures. No audit exceptions or workflow changes.

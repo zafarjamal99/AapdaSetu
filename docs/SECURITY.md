@@ -23,8 +23,6 @@ The independent review identified three priority issues. Device-wide submission 
 
 The session and CSRF design follows the [OWASP session management guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html). See [deployment](DEPLOYMENT.md) and [provider privacy](PROVIDERS.md) for host-specific responsibilities.
 
-## Pillow advisory review · 23 December 2026
+## Pillow advisory resolution · 24 December 2026
 
-CI discovered CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 in Pillow 13.0.0. The vendor advisory identifies ImageMath integer division/modulo on untrusted mode-I images. Application code has no ImageMath use. The shared upload boundary explicitly opens only JPEG/PNG, validates dimensions and converts decoded pixels to RGB. This application's reviewed image path does not invoke the affected operation. [Vendor advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9)
-
-Official PyPI still listed 13.0.0 as latest and had no 13.1.0 release during this review. CI excludes this one advisory ID while continuing to fail on other findings. This is an applicability exception, and the installed package remains affected at the package level. Upgrade the pinned dependency to the vendor's fixed released wheel and remove the exception when 13.1.0 becomes available. Reassess the exception before adding TIFF or ImageMath support. No exploit was executed.
+The earlier review of [CVE-2026-137940](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9) found no use of the affected ImageMath operation. The integration now replaces Pillow with headless OpenCV and removes the temporary CI exception. All pinned runtime dependencies are audited without exclusions.

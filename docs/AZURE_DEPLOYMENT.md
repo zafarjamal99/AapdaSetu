@@ -2,6 +2,8 @@
 
 The production frontend is [AapdaSetu on Vercel](https://aapdasetu-six.vercel.app/), connected to [the Azure backend](https://aapdasetu-d23e9368.eastasia.cloudapp.azure.com/api/health). The live deployment uses East Asia, Standard_B2ats_v2 and a persistent 64 GiB P6 OS disk in rg-aapdasetu. Public authentication, reports, restart and redeploy persistence are verified. Use PowerShell 7 from the repository root. Current evidence and cost estimates are in [the deployment report](FINAL_DEPLOYMENT_REPORT.md) and [cost report](AZURE_COST_REPORT.md).
 
+For an existing VM, skip provisioning, initial setup and Vercel cutover. Use PowerShell 7 from the repository root, verify the target subscription and set `$hostArgs` with the existing operator key as shown below. Back up the active database before using the Deploy action with an approved full commit SHA. Verify health and the existing synthetic receipt afterward. See [deployment checks](DEPLOYMENT.md#existing-azure-for-students-deployment) for the in-container readiness command.
+
 ## Verify the subscription and cost first
 
 ```powershell

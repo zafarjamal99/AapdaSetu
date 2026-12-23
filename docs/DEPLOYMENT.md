@@ -1,6 +1,10 @@
 # Deployment and recovery
 
-## Azure Linux VM with a persistent disk
+## Existing Azure for Students deployment
+
+Use the [team runbook](AZURE_DEPLOYMENT.md) and `infra/azure/operate.ps1` for the Vercel-backed VM. Keep the active store at `/srv/aapdasetu/current`. The Compose overlay below is for a separate installation and would use a different store and compete for port 8000. After deploying the reviewed image, an authorized operator can run `sudo docker exec aapdasetu-api python -m backend.manage check-deployment --require-providers` on the VM.
+
+## Separate Azure Linux VM with a persistent disk
 
 Use one Linux VM, Docker Compose and host Caddy for a controlled demo with synthetic data. Point an authorized DNS name at the VM. Restrict SSH to administrators and expose only HTTP and HTTPS to the intended audience. Keep port 8000 on loopback. Use a persistent managed disk mounted at `/srv/aapdasetu`, never the temporary resource disk or a shared filesystem. Arrange for the disk to mount before Docker starts.
 
