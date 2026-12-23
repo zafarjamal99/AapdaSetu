@@ -1,0 +1,231 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "type": "string"
+    },
+    "vmSize": {
+      "type": "string",
+      "allowedValues": [
+        "Standard_B2ats_v2",
+        "Standard_B1s"
+      ]
+    },
+    "sshSource": {
+      "type": "string"
+    },
+    "publicKey": {
+      "type": "string"
+    },
+    "diskTier": {
+      "type": "string",
+      "allowedValues": ["StandardSSD_LRS", "Premium_LRS"]
+    },
+    "dnsLabel": {
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Network/networkSecurityGroups",
+      "apiVersion": "2023-11-01",
+      "name": "nsg-aapdasetu",
+      "location": "[parameters('location')]",
+      "tags": {
+        "project": "AapdaSetu",
+        "managedBy": "aapdasetu-azure"
+      },
+      "properties": {
+        "securityRules": [
+          {
+            "name": "ssh-admin",
+            "properties": {
+              "priority": 100,
+              "protocol": "Tcp",
+              "direction": "Inbound",
+              "access": "Allow",
+              "sourceAddressPrefix": "[parameters('sshSource')]",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "22"
+            }
+          },
+          {
+            "name": "http",
+            "properties": {
+              "priority": 110,
+              "protocol": "Tcp",
+              "direction": "Inbound",
+              "access": "Allow",
+              "sourceAddressPrefix": "Internet",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "80"
+            }
+          },
+          {
+            "name": "https",
+            "properties": {
+              "priority": 120,
+              "protocol": "Tcp",
+              "direction": "Inbound",
+              "access": "Allow",
+              "sourceAddressPrefix": "Internet",
+              "sourcePortRange": "*",
+              "destinationAddressPrefix": "*",
+              "destinationPortRange": "443"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/virtualNetworks",
+      "apiVersion": "2023-11-01",
+      "name": "vnet-aapdasetu",
+      "location": "[parameters('location')]",
+      "tags": {
+        "project": "AapdaSetu",
+        "managedBy": "aapdasetu-azure"
+      },
+      "properties": {
+        "addressSpace": {
+          "addressPrefixes": [
+            "10.49.0.0/24"
+          ]
+        },
+        "subnets": [
+          {
+            "name": "app",
+            "properties": {
+              "addressPrefix": "10.49.0.0/26",
+              "defaultOutboundAccess": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Network/publicIPAddresses",
+      "apiVersion": "2023-11-01",
+      "name": "pip-aapdasetu",
+      "location": "[parameters('location')]",
+      "tags": {
+        "project": "AapdaSetu",
+        "managedBy": "aapdasetu-azure"
+      },
+      "sku": {
+        "name": "Standard"
+      },
+      "properties": {
+        "publicIPAllocationMethod": "Static",
+        "publicIPAddressVersion": "IPv4",
+        "dnsSettings": {
+          "domainNameLabel": "[parameters('dnsLabel')]"
+        }
+      }
+    },
+    {
+      "type": "Microsoft.Network/networkInterfaces",
+      "apiVersion": "2023-11-01",
+      "name": "nic-aapdasetu",
+      "location": "[parameters('location')]",
+      "tags": {
+        "project": "AapdaSetu",
+        "managedBy": "aapdasetu-azure"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/virtualNetworks', 'vnet-aapdasetu')]",
+        "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-aapdasetu')]",
+        "[resourceId('Microsoft.Network/publicIPAddresses', 'pip-aapdasetu')]"
+      ],
+      "properties": {
+        "networkSecurityGroup": {
+          "id": "[resourceId('Microsoft.Network/networkSecurityGroups', 'nsg-aapdasetu')]"
+        },
+        "ipConfigurations": [
+          {
+            "name": "primary",
+            "properties": {
+              "privateIPAllocationMethod": "Dynamic",
+              "publicIPAddress": {
+                "id": "[resourceId('Microsoft.Network/publicIPAddresses', 'pip-aapdasetu')]"
+              },
+              "subnet": {
+                "id": "[resourceId('Microsoft.Network/virtualNetworks/subnets','vnet-aapdasetu','app')]"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Compute/virtualMachines",
+      "apiVersion": "2024-03-01",
+      "name": "vm-aapdasetu",
+      "location": "[parameters('location')]",
+      "tags": {
+        "project": "AapdaSetu",
+        "managedBy": "aapdasetu-azure"
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Network/networkInterfaces', 'nic-aapdasetu')]"
+      ],
+      "properties": {
+        "hardwareProfile": {
+          "vmSize": "[parameters('vmSize')]"
+        },
+        "storageProfile": {
+          "imageReference": {
+            "publisher": "Canonical",
+            "offer": "ubuntu-24_04-lts",
+            "sku": "server",
+            "version": "latest"
+          },
+          "osDisk": {
+            "name": "os-aapdasetu",
+            "createOption": "FromImage",
+            "deleteOption": "Detach",
+            "diskSizeGB": "[if(equals(parameters('diskTier'), 'Premium_LRS'), 64, 32)]",
+            "managedDisk": {
+              "storageAccountType": "[parameters('diskTier')]"
+            }
+          }
+        },
+        "osProfile": {
+          "computerName": "vm-aapdasetu",
+          "adminUsername": "aapdaops",
+          "linuxConfiguration": {
+            "disablePasswordAuthentication": true,
+            "ssh": {
+              "publicKeys": [
+                {
+                  "path": "/home/aapdaops/.ssh/authorized_keys",
+                  "keyData": "[parameters('publicKey')]"
+                }
+              ]
+            }
+          }
+        },
+        "networkProfile": {
+          "networkInterfaces": [
+            {
+              "id": "[resourceId('Microsoft.Network/networkInterfaces', 'nic-aapdasetu')]",
+              "properties": {
+                "primary": true,
+                "deleteOption": "Detach"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "outputs": {
+    "hostname": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', 'pip-aapdasetu')).dnsSettings.fqdn]"
+    }
+  }
+}
