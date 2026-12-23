@@ -1,5 +1,32 @@
 # Deployment and recovery
 
+## Existing Azure for Students deployment
+
+Use the [team runbook](AZURE_DEPLOYMENT.md) and `infra/azure/operate.ps1` for the Vercel-backed VM. Keep the active store at `/srv/aapdasetu/current`. The Compose overlay below is for a separate installation and would use a different store and compete for port 8000. After deploying the reviewed image, an authorized operator can run `sudo docker exec aapdasetu-api python -m backend.manage check-deployment --require-providers` on the VM.
+
+## Separate Azure Linux VM with a persistent disk
+
+Use one Linux VM, Docker Compose and host Caddy for a controlled demo with synthetic data. Point an authorized DNS name at the VM. Restrict SSH to administrators and expose only HTTP and HTTPS to the intended audience. Keep port 8000 on loopback. Use a persistent managed disk mounted at `/srv/aapdasetu`, never the temporary resource disk or a shared filesystem. Arrange for the disk to mount before Docker starts.
+
+The overlay uses a separate database from the default Compose volume. For an existing installation, create and verify a snapshot first and restore it to the new disk before starting. A fresh empty records directory will initialize an empty database. Check the disk identity and existing files before each rollout.
+
+From the project root on the VM, configure the ignored `.env` with `AAPDA_ORIGIN=https://your-real-hostname` (no path), `AAPDA_PORT=8000` and approved provider origins if available. The overlay forces production mode. Configure the Caddy service with the same hostname in `AAPDA_HOST` without the scheme and use [Caddyfile.example](../Caddyfile.example). See the proxy trust guidance below.
+
+```bash
+set -eu
+mountpoint -q /srv/aapdasetu
+# First deployment only, after confirming the intended managed disk is mounted.
+sudo install -d -o 10001 -g 10001 -m 0700 /srv/aapdasetu/records
+export COMPOSE_FILE=compose.yaml:compose.azure.yaml
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose exec -T app python -m backend.manage check-deployment
+```
+
+Keep `COMPOSE_FILE` set for subsequent Compose commands in this shell. The deployment check runs locally inside the app container. It checks the shell files, existing SQLite tables, write-lock availability, schema version and verified CPU model loading. It never migrates a database. Invalid configured provider origins fail the check. Add `--require-providers` to require all three origins. A configured URL does not establish connectivity or approval.
+
+Verify HTTPS externally at `/api/health` (schema 3), then register a synthetic account and submit a test incident. Check that a different citizen cannot read it. Restart the app with `docker compose restart app`, wait for health and confirm the same record is present after login. Test weather, flood context and road routing separately with approved sample coordinates. Keep disabled features marked unavailable. Confirm the snapshot and restore procedure below before accepting any data.
+
 ## One Windows workstation
 
 Use 64-bit CPython 3.11 with the Windows launcher, Node 24 LTS or a compatible later release and npm. From the checkout root run `powershell -NoProfile -File .\start.ps1`. The first run creates .venv, installs Python and Node packages, downloads and verifies YOLOX Nano, compiles the public assets and migrates the database. It requires network access to PyPI, npm and GitHub. Use -Refresh to reinstall dependencies. Stop with Ctrl+C. The default origin is http://127.0.0.1:8000. Use the same hostname each time for sessions and local storage. The script reads process environment variables. Compose reads .env.

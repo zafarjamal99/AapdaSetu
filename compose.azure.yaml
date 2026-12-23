@@ -1,0 +1,12 @@
+# Overlay for one Linux VM with Caddy running on the host.
+services:
+  app:
+    environment:
+      AAPDA_ENV: production
+      AAPDA_ORIGIN: ${AAPDA_ORIGIN:?Set the public HTTPS origin}
+    volumes:
+      - type: bind
+        source: /srv/aapdasetu/records
+        target: /data
+        bind:
+          create_host_path: false

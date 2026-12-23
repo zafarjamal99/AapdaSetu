@@ -7,12 +7,11 @@ from time import perf_counter
 import numpy as np
 import onnxruntime as ort
 from fastapi import APIRouter, HTTPException, UploadFile
-from PIL import Image
 from pydantic import BaseModel
 
 from scripts.fetch_model import read_model
 
-from ..images import validated_image
+from ..images import cv2, validated_image
 from ..security import User
 
 router = APIRouter()
@@ -134,13 +133,13 @@ def load_model():
 def preprocess(data: bytes, mime: str | None):
     if len(data) > LIMIT:
         raise HTTPException(413, "Choose an image of 4 MiB or less.")
-    with validated_image(data, mime) as image:
-        w, h = image.size
-        scale = SIZE / max(w, h)
-        rw, rh = max(1, int(w * scale)), max(1, int(h * scale))
-        small = image.resize((rw, rh), Image.Resampling.BILINEAR)
+    image = validated_image(data, mime)
+    h, w = image.shape[:2]
+    scale = SIZE / max(w, h)
+    rw, rh = max(1, int(w * scale)), max(1, int(h * scale))
+    small = cv2.resize(image, (rw, rh), interpolation=cv2.INTER_LINEAR)
     canvas = np.full((SIZE, SIZE, 3), 114, dtype=np.float32)
-    canvas[:rh, :rw] = np.asarray(small)[:, :, ::-1]  # YOLOX uses unscaled BGR
+    canvas[:rh, :rw] = small  # OpenCV already provides unscaled BGR.
     return canvas.transpose(2, 0, 1)[None], w, h, np.array([rw / w, rh / h])
 
 

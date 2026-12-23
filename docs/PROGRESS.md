@@ -1,5 +1,27 @@
 # Progress · 14 December 2026
 
+## Azure branch integration · 24 December 2026
+
+Based on main b3a1069, including the latest Azure verification report. Retained the Vercel rewrite, Azure operator scripts, per-spec browser isolation, extended tests and failure artifacts. Applied the readiness CLI, registration assertion and OpenCV migration. Removed the Pillow audit exclusion. No live data or infrastructure changes.
+
+Isolated verification passed 55 Python tests, 11 frontend tests and 17 Chromium cases with EXTENDED_AUDIT enabled per spec. Ruff, lint, types, build, pip check, model verification, pip-audit, npm audit, both Compose configurations, local deployment checks and the read-only public probe passed. Docker Desktop could not start. Confirm container build and health in hosted CI before merge. Live-provider browser scenarios and production writes were outside this run.
+
+## GitHub Actions run 11 · 23 December 2026
+
+All three hosted browser groups passed. The audit stopped on Pillow 13.0.0 (CVE-2026-137940). PyPI did not offer the patched 13.1.0 release. Replaced Pillow with headless OpenCV 5.1.0.95 for uploads, inference and fixtures. No audit exceptions or workflow changes.
+
+With Pillow absent in the isolated environment, pip check, both CI dependency audits, Ruff lint and formatting, 55 Python tests and all 14 Chromium cases (9 + 1 + 4) passed. CPU inference returned detections on the existing sample screenshot. See SECURITY.md for upgrade considerations. Docker Desktop unavailable. Hosted rerun pending.
+
+## GitHub Actions run 7 · 23 December 2026
+
+Rescue registration hit the shared authentication quota. The next citizen test timed out waiting for the dashboard. Split CI into independent Playwright server runs and assert registration status before using the dashboard. Production quotas are unchanged. Local groups passed 9/9, 1/1 and 4/4, with the first filter passed directly to Playwright to avoid Windows npm shell quoting. Typecheck and ESLint passed. Hosted rerun pending. The separate pip-audit gate still reports Pillow CVE-2026-137940.
+
+## Azure VM preparation · 23 December 2026
+
+Isolated regression run passed 54 Python tests, 11 frontend tests, 14 default Chromium cases, Ruff, TypeScript, ESLint and the production build. Docker engine offline. Next verify container restart, TLS, provider access and disk persistence on an authorized VM. Extended live scenarios were not rerun in this checkpoint.
+
+Added a production Compose overlay for a single Linux VM and a local deployment check for the built shell, existing database, model and provider configuration. Verified Compose merge and rejection of a missing origin. A production-mode TestClient exercise preserved one synthetic SOS through app restart and snapshot recovery. No cloud resources provisioned. See [deployment instructions](DEPLOYMENT.md).
+
 **Local release verified.** Application checkpoint 71d33c3 on main. The final documentation commit follows it. Use git log -1 --oneline for the report revision. The original source is 834a147. No external push or public deployment.
 
 - Completed the source audit, architecture, two database migrations, authenticated operations, weather and routing integration, CPU inference, responsive PWA, outbox, tests, backup tooling, Docker, CI configuration, review fixes and visual evidence.
