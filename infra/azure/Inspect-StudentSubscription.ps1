@@ -26,7 +26,8 @@ foreach ($provider in @('Microsoft.Compute','Microsoft.Network','Microsoft.Resou
     $p = Read-Azure @('provider','show','--namespace',$provider,'--subscription',"$Subscription")
     [pscustomobject]@{ Provider = $provider; RegistrationState = $p.registrationState }
 }
-$regions = Read-Azure @('account','list-locations','--subscription',"$Subscription")
+$locationsResponse = Read-Azure @('rest','--method','get','--url',("$base/locations?api-version=2022-12-01"))
+$regions = $locationsResponse.value
 foreach ($r in $Region) {
     if ($r -notin $regions.name) { Write-Output "$r unavailable in subscription location list"; continue }
     $skus = Read-Azure @('vm','list-skus','--subscription',"$Subscription",'--location',$r,'--size','Standard_B','--resource-type','virtualMachines','--all')

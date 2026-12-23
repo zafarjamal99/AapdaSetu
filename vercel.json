@@ -1,0 +1,10 @@
+{
+  "outputDirectory": "dist",
+  "buildCommand": "npm run build",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://aapdasetu-d23e9368.eastasia.cloudapp.azure.com/api/:path*"
+    }
+  ]
+}
