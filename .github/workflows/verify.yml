@@ -28,6 +28,8 @@ jobs:
       - run: npx playwright install --with-deps chromium --only-shell
       # Each spec gets its own backend and database, including a fresh auth-rate bucket.
       - name: Run browser suites with isolated backends
+        env:
+          EXTENDED_AUDIT: "1"
         run: |
           for spec in e2e/*.spec.ts; do
             npx playwright test "$spec"
