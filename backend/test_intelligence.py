@@ -1,6 +1,5 @@
 """Independent API tests with temporary databases; external services replaced by fixtures."""
 
-import io
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 
@@ -8,11 +7,11 @@ import httpx
 import numpy as np
 import pytest
 from fastapi import HTTPException
-from PIL import Image
 
 from backend.app.db import connect, transaction
 from backend.app.intelligence import provider, roads, vision, weather
 from backend.app.security import change_role
+from backend.testing import image_bytes
 from scripts import fetch_model
 
 WHO = {"email": "tests@example.org", "password": "For fixture use only 71"}
@@ -42,15 +41,6 @@ def promote(client):
     with closing(connect(client.app.state.settings.db)) as con, transaction(con):
         change_role(con, None, key, "rescue")
     assert client.post("/api/login", json=WHO).status_code == 200
-
-
-def image_bytes(fmt="PNG", size=(64, 64), orientation=1):
-    image = Image.new("RGB", size, "white")
-    exif = Image.Exif()
-    exif[274] = orientation
-    data = io.BytesIO()
-    image.save(data, format=fmt, exif=exif)
-    return data.getvalue()
 
 
 def test_auth_before_access(client):
@@ -274,11 +264,24 @@ def test_invalid_uploads(citizen):
         )
 
 
+def test_vision_bgr_and_attachment_resize():
+    from backend.app.images import attachment_jpeg, validated_image
+
+    pixels = np.full((2, 5120, 3), (255, 0, 0), dtype=np.uint8)
+    encoded = attachment_jpeg(pixels)
+    assert validated_image(encoded, "image/jpeg").shape == (1, 2560, 3)
+    blob, _, _, _ = vision.preprocess(encoded, "image/jpeg")
+    assert blob[0, 0, 0, 0] > 250 and blob[0, 2, 0, 0] < 5
+
+
 def test_model_bounds_and_orientation():
     with pytest.raises(ValueError, match="Unexpected YOLOX"):
         fetch_model.verified(b"modified")
-    _, width, height, _ = vision.preprocess(image_bytes("JPEG", (100, 20), 6), "image/jpeg")
-    assert (width, height) == (20, 100)
+    for fmt in ("JPEG", "PNG"):
+        _, width, height, _ = vision.preprocess(
+            image_bytes(fmt, (100, 20), 6), f"image/{fmt.lower()}"
+        )
+        assert (width, height) == (20, 100)
     assert len(vision.CLASSES) == 80
     output = np.zeros((len(vision.anchors()), 85))
     output[0] = output[1] = [1, 1, 1, 1, 0.9, 0.8] + [0] * 79

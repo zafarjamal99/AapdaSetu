@@ -1,7 +1,6 @@
 """Incident reporting, acknowledgement and mission lifecycle."""
 
 from hashlib import sha256
-from io import BytesIO
 from threading import BoundedSemaphore
 from typing import Annotated, Literal
 from uuid import UUID
@@ -10,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Response, UploadFile
 from pydantic import Field, StrictBool
 
 from .db import audit, check_version, history, now, record, transaction, update
-from .images import validated_image
+from .images import attachment_jpeg, validated_image
 from .planning import assign, recommend, reserve
 from .resources import Capacity, Id, Latitude, Longitude, Position
 from .security import DB, AuditEvent, Payload, User, Versioned, require
@@ -271,11 +270,7 @@ def normalize(file):
         raw = file.file.read(5 * 1024**2 + 1)
         if len(raw) > 5 * 1024**2:
             raise HTTPException(413, "The image exceeds 5 MiB.")
-        with validated_image(raw, file.content_type) as image:
-            image.thumbnail((2560, 2560))
-            output = BytesIO()
-            image.save(output, "JPEG", quality=88)
-            return output.getvalue()
+        return attachment_jpeg(validated_image(raw, file.content_type))
 
 
 def may_attach(item, user):

@@ -7,11 +7,9 @@ solver/mesh success assertions. Provider-specific tests are in test_intelligence
 import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
-from io import BytesIO
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
 
 from backend.app.config import Config
 from backend.app.db import migrate
@@ -25,6 +23,8 @@ from backend.testing import (
     VEHICLE,
     credentials,
     expect,
+    image_bytes,
+    png_chunk,
     report,
 )
 
@@ -232,18 +232,20 @@ def test_image_privacy_validation_and_retry(actor):
     expect(owner.post("/api/incidents", json=report()))
     path = "/api/incidents/1/image"
     expect(owner.get(path), 404)
-    stream = BytesIO()
-    im = Image.new("RGB", (20, 20), "blue")
-    exif = Image.Exif()
-    exif[270] = "private"
-    im.save(stream, "PNG", exif=exif)
-    file = {"file": ("image.png", stream.getvalue(), "image/png")}
+    raw = image_bytes(size=(20, 20))
+    assert b"private" in raw
+    file = {"file": ("image.png", raw, "image/png")}
     expect(other.post(path, files=file), 404)
-    for data, mime in ((b"<html>", "image/png"), (stream.getvalue(), "image/jpeg")):
+    animated = raw[:33] + png_chunk(b"acTL", bytes(8)) + raw[33:]
+    for data, mime in (
+        (b"<html>", "image/png"),
+        (raw, "image/jpeg"),
+        (animated, "image/png"),
+        (raw[:-1], "image/png"),
+    ):
         expect(owner.post(path, files={"file": ("invalid", data, mime)}), 415)
-    wide = BytesIO()
-    Image.new("RGB", (16385, 1)).save(wide, "PNG")
-    expect(owner.post(path, files={"file": ("wide.png", wide.getvalue(), "image/png")}), 413)
+    wide = image_bytes(size=(16385, 1))
+    expect(owner.post(path, files={"file": ("wide.png", wide, "image/png")}), 413)
     expect(owner.post(path, files={"file": ("huge", b"x" * (5 * 1024**2 + 1), "image/png")}), 413)
     expect(owner.post(path, content=b"x" * (6 * 1024**2 + 1)), 413)
     for _ in range(2):
