@@ -2,6 +2,10 @@
 
 **358 of 383 applicable checks passed (93.47%).** PASS 358 · NOT APPLICABLE 11 · PARTIAL 8 · BLOCKED 17.
 
+Public deployment follow-up for 27.16 (BLOCKED). The owner authorized deployment. Both Always Free VM launch requests in the Mumbai home region returned out-of-capacity errors. The Vercel frontend returned HTTP 200, and the health and session routes returned HTTP 404. Public sign-in and incident submission await a running backend.
+
+Azure follow-up, 23 December 2026. 27.16 remains BLOCKED. The owner selected Azure for Students and persistent SQLite. Public HTTP and Chromium probes reproduced the 404s. Local HTTPS sign-in, incident submission and restart retrieval passed in isolation. Azure CLI sign-in is pending. Verify the student spending limit and full monthly cost before provisioning. [Deployment status](FINAL_DEPLOYMENT_REPORT.md) · [Evidence](audit-artifacts/azure-baseline.md)
+
 Includes 387 source checkboxes and seven separately scored journeys. Procedural sections and the anti-gimmick investigation are covered in [the audit](FINAL_FUNCTIONALITY_AUDIT.md). IDs follow the original order. Each browser or API reference points to a test family and its run in [the evidence directory](audit-artifacts/). B means final-browser.log, P means final-pytest.log, U means final-test.log, Q means database.log, R means docker-restart.log, M means perf.log, V means screenshots, and L means live-providers.md. A controlled fault or fixture verifies response handling only. See the audit for scope and remaining work.
 
 ## 2 · Startup
