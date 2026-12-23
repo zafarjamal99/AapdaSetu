@@ -40,7 +40,8 @@ jobs:
           name: browser-failure-evidence
           path: test-results/
           retention-days: 7
-      - run: pip-audit --disable-pip --no-deps -r requirements.txt
+      # Reviewed exception in docs/SECURITY.md; upgrade when the fixed Pillow wheel is released.
+      - run: pip-audit --disable-pip --no-deps -r requirements.txt --ignore-vuln CVE-2026-137940
       - run: npm audit --audit-level=high
       - run: docker compose config --quiet && docker compose build
       - run: docker compose up -d --wait --wait-timeout 90 && curl -fsS http://127.0.0.1:8000/api/health
