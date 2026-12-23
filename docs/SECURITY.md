@@ -2,6 +2,10 @@
 
 This is a defensive source review with regression tests and package advisory checks. No external penetration testing, independent certification or operational approval is implied.
 
+The image service uses pinned headless OpenCV. Build a fresh container or virtual environment when upgrading from the Pillow-based release. Installing a changed requirements file in place can leave the old package installed. Run `python -m pip check` and the CI audit against the lock. Verify native decoder updates separately as well.
+
+Before changing the image codec, let queued photo uploads finish where possible. Stored JPEGs remain readable. A retry of an already accepted photo from an earlier encoder may produce different bytes and return 409. Check the existing attachment before discarding any pending copy. The incident receipt remains independent.
+
 | Concern | Controls and residual risk |
 |---|---|
 | Identity and sessions | Argon2id password hashing, bounded hashing concurrency, high-entropy opaque cookies with SHA-256 digests in the session table, twelve-hour expiry, logout and role-change revocation. Production uses Secure, HttpOnly, SameSite Strict and the __Host- prefix. No verified email, MFA or self-service recovery. Keep access restricted to a vetted group. Verify ownership independently before any promotion. |

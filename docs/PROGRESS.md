@@ -1,5 +1,11 @@
 # Progress · 14 December 2026
 
+## GitHub Actions run 11 · 23 December 2026
+
+All three hosted browser groups passed. The audit stopped on Pillow 13.0.0 (CVE-2026-137940). PyPI did not offer the patched 13.1.0 release. Replaced Pillow with headless OpenCV 5.1.0.95 for uploads, inference and fixtures. No audit exceptions or workflow changes.
+
+With Pillow absent in the isolated environment, pip check, both CI dependency audits, Ruff lint and formatting, 55 Python tests and all 14 Chromium cases (9 + 1 + 4) passed. CPU inference returned detections on the existing sample screenshot. See SECURITY.md for upgrade considerations. Docker Desktop unavailable. Hosted rerun pending.
+
 ## GitHub Actions run 7 · 23 December 2026
 
 Rescue registration hit the shared authentication quota. The next citizen test timed out waiting for the dashboard. Split CI into independent Playwright server runs and assert registration status before using the dashboard. Production quotas are unchanged. Local groups passed 9/9, 1/1 and 4/4, with the first filter passed directly to Playwright to avoid Windows npm shell quoting. Typecheck and ESLint passed. Hosted rerun pending. The separate pip-audit gate still reports Pillow CVE-2026-137940.
