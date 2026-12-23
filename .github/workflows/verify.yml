@@ -26,7 +26,18 @@ jobs:
       - run: ruff check backend scripts tests && ruff format --check backend scripts tests
       - run: python -m pytest -q
       - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run e2e
+      # Each spec gets its own backend and database, including a fresh auth-rate bucket.
+      - name: Run browser suites with isolated backends
+        run: |
+          for spec in e2e/*.spec.ts; do
+            npx playwright test "$spec"
+          done
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure-evidence
+          path: test-results/
+          retention-days: 7
       - run: pip-audit --disable-pip --no-deps -r requirements.txt
       - run: npm audit --audit-level=high
       - run: docker compose config --quiet && docker compose build
