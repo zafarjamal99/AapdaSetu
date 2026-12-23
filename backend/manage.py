@@ -15,6 +15,8 @@ def main():
     parser = argparse.ArgumentParser(description="AapdaSetu database maintenance")
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("migrate")
+    check = actions.add_parser("check-deployment", help="Inspect a running production install")
+    check.add_argument("--require-providers", action="store_true")
     promote = actions.add_parser(
         "promote", help="Set a registered account's role and revoke its sessions"
     )
@@ -22,7 +24,19 @@ def main():
     promote.add_argument("role", choices=("citizen", "admin", "hospital", "rescue"))
     args = parser.parse_args()
     os.umask(0o077)
-    path = Config.read().db
+    settings = Config.read()
+    if args.action == "check-deployment":
+        from .app.deployment import check_deployment
+
+        if not settings.production:
+            parser.error("Deployment checks require AAPDA_ENV=production")
+        checks = check_deployment(settings, args.require_providers)
+        for name, result in checks.items():
+            print(f"{name}: {result}")
+        if any(value not in {"ok", "configured", "disabled"} for value in checks.values()):
+            raise SystemExit(1)
+        return
+    path = settings.db
     migrate(path)
     if args.action == "promote":
         with closing(connect(path)) as con, transaction(con):
