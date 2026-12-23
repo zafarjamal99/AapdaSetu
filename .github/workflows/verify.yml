@@ -26,7 +26,14 @@ jobs:
       - run: ruff check backend scripts tests && ruff format --check backend scripts tests
       - run: python -m pytest -q
       - run: npx playwright install --with-deps chromium --only-shell
-      - run: npm run e2e
+      # Each invocation starts a fresh Uvicorn process and disposable database.
+      # Fast CI runners otherwise share one loopback login quota across scenarios.
+      - name: Browser checks for accessibility, maps, intelligence and layout
+        run: npm run e2e -- --grep-invert 'operations\.spec\.ts|reports\.spec\.ts'
+      - name: Browser checks for hospital and rescue operations
+        run: npm run e2e -- operations.spec.ts
+      - name: Browser checks for registration and offline reports
+        run: npm run e2e -- reports.spec.ts
       - run: pip-audit --disable-pip --no-deps -r requirements.txt
       - run: npm audit --audit-level=high
       - run: docker compose config --quiet && docker compose build

@@ -27,7 +27,13 @@ test("citizen registration, photo report, SOS receipt and new session", async ({
     await page.locator("input[name=password]").fill(password);
   };
   await credentials();
+  const registration = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/register") &&
+      response.request().method() === "POST",
+  );
   await hit(page, "Create account");
+  expect((await registration).status()).toBe(201);
   await report(page, "Bridge access check", false, true);
   await record(page, "Bridge access check").click();
   await expect(page.getByAltText("Incident attachment")).toBeVisible();

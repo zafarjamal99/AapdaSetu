@@ -1,5 +1,9 @@
 # Progress · 14 December 2026
 
+## GitHub Actions run 7 · 23 December 2026
+
+Rescue registration hit the shared authentication quota. The next citizen test timed out waiting for the dashboard. Split CI into independent Playwright server runs and assert registration status before using the dashboard. Production quotas are unchanged. Local groups passed 9/9, 1/1 and 4/4, with the first filter passed directly to Playwright to avoid Windows npm shell quoting. Typecheck and ESLint passed. Hosted rerun pending. The separate pip-audit gate still reports Pillow CVE-2026-137940.
+
 ## Azure VM preparation · 23 December 2026
 
 Isolated regression run passed 54 Python tests, 11 frontend tests, 14 default Chromium cases, Ruff, TypeScript, ESLint and the production build. Docker engine offline. Next verify container restart, TLS, provider access and disk persistence on an authorized VM. Extended live scenarios were not rerun in this checkpoint.
