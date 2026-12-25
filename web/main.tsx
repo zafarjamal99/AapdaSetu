@@ -1,3 +1,4 @@
+import { useAlerts } from "./Participation";
 import { createRoot } from "react-dom/client";
 import {
   StrictMode,
@@ -77,6 +78,7 @@ function Workspace({
   leave: () => void;
   verify: () => void;
 }) {
+  const alerts = useAlerts(user.id);
   const [page, setPage] = useState(location.hash.slice(1));
   const [drawer, setDrawer] = useState(false);
   const menuToggle = useRef<HTMLButtonElement>(null);
@@ -321,7 +323,13 @@ function Workspace({
       case "routes":
         return <Routes data={data} initial={route} />;
       default:
-        return <Incidents data={data} report={() => setReport("report")} />;
+        return (
+          <Incidents
+            alerts={alerts}
+            data={data}
+            report={() => setReport("report")}
+          />
+        );
     }
   }
   return (
@@ -458,6 +466,11 @@ function Workspace({
             </button>
           </div>
         </header>
+        {alerts.notice && (
+          <div role="status" className="queue">
+            {alerts.notice} · Incidents → Community → Nearby
+          </div>
+        )}
         {(queue.pending > 0 || queue.error || !queue.online) && (
           <div className="queue" role="status">
             {!queue.online ? <WifiOff /> : <CircleAlert />}

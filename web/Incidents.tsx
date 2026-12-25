@@ -1,3 +1,5 @@
+import type { Alerts } from "./Participation";
+import { Community } from "./Community";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -109,6 +111,11 @@ export function Report({
           });
         }}
       >
+        <p className="muted">
+          All signed-in users can see the report number, category, severity, SOS
+          flag, status and times. The community feed hides your identity,
+          precise location, text and photos. A coarse area is shared on the map.
+        </p>
         {sos && (
           <p className="urgent">
             <Siren />
@@ -459,16 +466,28 @@ function Detail({
 }
 
 export function Incidents({
+  alerts,
   data,
   report,
 }: {
   data: Context;
+  alerts: Alerts;
   report: () => void;
 }) {
   const [selected, setSelected] = useState<number>();
   const [filter, setFilter] = useState("Active");
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(50);
+  const [shared, setShared] = useState(false);
+  if (shared)
+    return (
+      <Community
+        operator={canDispatch(data.user)}
+        alerts={alerts}
+        account={data.user.id}
+        back={() => setShared(false)}
+      />
+    );
   const active = data.incidents.filter(isActive);
   const current = data.incidents.find((i) => i.id === selected);
   const items = (
@@ -523,6 +542,11 @@ export function Incidents({
                 </h2>
                 <span className="count">{items.length}</span>
               </div>
+              <button onClick={() => setShared(true)}>
+                <Users />
+                Community reports &amp; SOS
+                <ArrowRight />
+              </button>
               <div className="search">
                 <Search />
                 <input

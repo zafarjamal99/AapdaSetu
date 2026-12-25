@@ -17,7 +17,7 @@ if ($ips[0].ipAddress -notin $addresses) { throw 'Azure DNS does not resolve to 
 $url = "https://$fqdn/api"
 $health = Invoke-WebRequest "$url/health" -MaximumRedirection 0 -TimeoutSec 20
 $body = $health.Content | ConvertFrom-Json
-if ($health.StatusCode -ne 200 -or $body.status -ne 'ok' -or $body.database -ne 'ok' -or $body.schema -ne 3) { throw 'Azure database readiness check failed.' }
+if ($health.StatusCode -ne 200 -or $body.status -ne 'ok' -or $body.database -ne 'ok' -or $body.schema -ne 4) { throw 'Azure database readiness check failed.' }
 $me = Invoke-WebRequest "$url/me" -SkipHttpErrorCheck -MaximumRedirection 0 -TimeoutSec 20
 if ($me.StatusCode -ne 401 -or -not ($me.Content | ConvertFrom-Json).detail) { throw 'Azure protected endpoint check failed.' }
 $file = Join-Path $PSScriptRoot '../../vercel.json'

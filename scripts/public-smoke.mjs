@@ -64,7 +64,7 @@ try {
   const payload = await health.json();
   assert.equal(payload.status, "ok");
   assert.equal(payload.database, "ok");
-  assert.equal(payload.schema, 3);
+  assert.equal(payload.schema, 4);
   assert.equal(anonymous.status(), 401);
 
   if (mode !== "probe") {

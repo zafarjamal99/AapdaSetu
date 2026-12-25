@@ -17,6 +17,7 @@ export type GeoProps = {
   routes?: Point[][];
   selected?: number;
   blocked?: boolean;
+  focusZoom?: number;
 };
 const pair = ({ lat, lng }: Point): L.LatLngTuple => [lat, lng];
 
@@ -27,6 +28,7 @@ export default function GeoMap({
   routes,
   selected = 0,
   blocked,
+  focusZoom = 14,
 }: GeoProps) {
   const element = useRef<HTMLDivElement>(null);
   const instance = useRef<L.Map | null>(null);
@@ -46,7 +48,7 @@ export default function GeoMap({
     if (!locations.length) return;
     map.fitBounds(locations, {
       padding: [38, 38],
-      maxZoom: 14,
+      maxZoom: focusZoom,
       animate: false,
     });
   }
@@ -152,8 +154,9 @@ export default function GeoMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [points, routes, selected, blocked, retry]);
   useEffect(() => {
-    if (focus) instance.current?.setView(pair(focus), 14, { animate: false });
-  }, [focus, retry]);
+    if (focus)
+      instance.current?.setView(pair(focus), focusZoom, { animate: false });
+  }, [focus, retry, focusZoom]);
   return (
     <div className={"map-frame" + (pick ? " pick" : "")}>
       <div
