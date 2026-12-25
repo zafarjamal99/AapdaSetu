@@ -8,6 +8,8 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Response, UploadFile
 from pydantic import Field, StrictBool
 
+from .community import clear_help, invalidate_review
+from .community import router as community_router
 from .db import audit, check_version, history, now, record, transaction, update
 from .images import attachment_jpeg, validated_image
 from .planning import assign, recommend, reserve
@@ -15,6 +17,7 @@ from .resources import Capacity, Id, Latitude, Longitude, Position
 from .security import DB, AuditEvent, Payload, User, Versioned, require
 
 router = APIRouter(prefix="/api")
+router.include_router(community_router)
 Title = Annotated[str, Field(min_length=1, max_length=120)]
 Description = Annotated[str, Field(max_length=2000)]
 Note = Annotated[str, Field(max_length=500)]
@@ -53,12 +56,17 @@ class Changes(Versioned):
     release_vehicle_id: Id | None = None
 
 
+IncidentStatus = Literal[
+    "reported", "acknowledged", "assigned", "in_progress", "withdrawn", "resolved"
+]
+
+
 class Incident(Report):
     id: Id
     reporter_id: Id
     vehicle_id: Id | None
     hospital_id: Id | None
-    status: Literal["reported", "acknowledged", "assigned", "in_progress", "withdrawn", "resolved"]
+    status: IncidentStatus
     has_image: bool
     created_at: str
     updated_at: str
@@ -198,6 +206,8 @@ def transition(con, user, item, status, note, release_id):
     values = {"status": status, "updated_at": now()}
     if release:
         values.update(vehicle_id=None, hospital_id=None)
+    if status == "resolved":
+        clear_help(con, item["id"])
     update(con, "incidents", item["id"], values)
     audit(
         con,
@@ -226,6 +236,7 @@ def amend(key: int, body: Changes, con: DB, user: User):
             if item["sos"] and changes.get("severity", "critical") != "critical":
                 raise HTTPException(422, "SOS reports must retain critical priority.")
             update(con, "incidents", key, {**changes, "updated_at": now()})
+            invalidate_review(con, key, reset_help=True)
             audit(con, user["id"], "incident", key, "edited", {"fields": list(changes)})
         return incident(key, con, user)
 
@@ -234,6 +245,7 @@ def amend(key: int, body: Changes, con: DB, user: User):
 def withdraw(key: int, con: DB, user: User):
     with transaction(con):
         editable(incident(key, con, user), user)
+        clear_help(con, key)
         update(con, "incidents", key, {"status": "withdrawn", "updated_at": now()})
         audit(con, user["id"], "incident", key, "withdrawn")
     return {"ok": True}
@@ -296,6 +308,7 @@ def attach(key: int, file: UploadFile, con: DB, user: User):
             raise HTTPException(409, "An image is already attached.")
         con.execute("INSERT INTO images VALUES(?,?)", (key, data))
         update(con, "incidents", key, {"updated_at": now()})
+        invalidate_review(con, key)
         audit(con, user["id"], "incident", key, "image_attached")
         return incident(key, con, user)
 

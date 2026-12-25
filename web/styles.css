@@ -1292,3 +1292,47 @@ figure svg {
     animation: none !important;
   }
 }
+
+.panel.community {
+  height: 100%;
+}
+.community > .stack {
+  max-width: 760px;
+  margin: auto;
+}
+.community .tabs {
+  display: flex;
+  flex-wrap: wrap;
+}
+.community .tabs button {
+  flex: 1;
+}
+.community article {
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+}
+.community-map .map-frame {
+  height: clamp(220px, 34vh, 340px);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.community-box {
+  background: var(--wash);
+  border-radius: 10px;
+  padding: 12px 16px;
+  line-height: 1.55;
+}
+.community-box summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.community-box[open] > * + * {
+  margin-top: 12px;
+}
+.community-box select,
+.community-box textarea {
+  width: 100%;
+}
+.community .spread {
+  flex-wrap: wrap;
+}

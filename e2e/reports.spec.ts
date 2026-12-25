@@ -188,3 +188,78 @@ test("a pending photo cannot block SOS and denied storage permits online reporti
   await expect(dialog.getByRole("alert")).toContainText("not sent or saved");
   await page.close();
 });
+
+test("community shows another citizen's SOS without exposing private details", async ({
+  browser,
+}) => {
+  const a = await account(browser, "community-source");
+  const b = await account(browser, "community-viewer");
+  await report(a, "Private street name", true);
+  const [item] = await reports(a);
+  await b.setViewportSize({ width: 375, height: 812 });
+  await hit(b, "Community reports & SOS");
+  const card = b.getByRole("article").filter({ hasText: "#" + item.id + " ·" });
+  await expect(card).toContainText("SOS");
+  await expect(card).not.toContainText("Private street name");
+  await expect(button(card, "Edit incident")).toHaveCount(0);
+  await hit(card, "Show approximate area");
+  await expect(
+    b.locator(".community-map .leaflet-marker-icon").first(),
+  ).toBeVisible();
+  await b.getByText("Nearby alerts · Off").click();
+  await b.context().clearPermissions();
+  await b.context().grantPermissions([], { origin: new URL(b.url()).origin });
+  await hit(b, "Enable nearby alerts");
+  await expect(b.getByText(/location permission denied/i)).toBeVisible();
+  await expect(card).toBeVisible();
+  await b
+    .context()
+    .grantPermissions(["geolocation"], { origin: new URL(b.url()).origin });
+  await hit(b, "Enable nearby alerts");
+  await expect(b.getByText(/nearby urgent reports/)).toBeVisible();
+  await hit(a, "Community reports & SOS");
+  const own = a.locator("#summary-" + item.id);
+  await own.getByText("Manage volunteer help").click();
+  await hit(own, "Request volunteers");
+  await expect(own).toContainText("Help needed");
+  await hit(b, "Refresh feed");
+  await card.getByText("Volunteer assistance").click({ timeout: 8000 });
+  await expect(button(card, "Offer help")).toBeDisabled();
+  await card.getByLabel(/Share my email/).check();
+  await hit(card, "Offer help");
+  await expect(card).toContainText("Your offer is active");
+  await hit(a, "Refresh feed");
+  await expect(own).toContainText("1 offer");
+  await card.getByText("Flag a concern").click();
+  await hit(card, "Send for review");
+  await expect(card).toContainText("Flag submitted");
+  const op = await account(browser, "community-review", "rescue");
+  await hit(op, "Community reports & SOS");
+  await hit(op, "Review");
+  const decision = op.locator("#summary-" + item.id);
+  await expect(decision).toContainText("Inaccurate flags");
+  await decision.getByText("Operator review", { exact: true }).click();
+  await decision.getByLabel(/Review evidence/).fill("Synthetic test evidence");
+
+  await hit(decision, "Save decision");
+  await expect(decision).toHaveCount(0);
+  await hit(b, "Refresh feed");
+  await expect(card).toContainText("Operator verified");
+  await hit(op, "Help");
+  await hit(decision, "View volunteer contacts");
+  await expect(decision).toContainText("community-viewer@example.org");
+  await expect(own).not.toContainText("community-viewer@example.org");
+  await card.getByText("Your offer is active").click();
+  await hit(card, "Withdraw offer");
+  await expect(card).toContainText("0 offers");
+  await hit(op, "Refresh feed");
+  await expect(decision).not.toContainText("community-viewer@example.org");
+  await op.context().close();
+  expect(
+    await b.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  ).toBe(true);
+  await hit(b, "Back to incidents");
+  expect(await reports(b)).toHaveLength(0);
+  await a.context().close();
+  await b.context().close();
+});

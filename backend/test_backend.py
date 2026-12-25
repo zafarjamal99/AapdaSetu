@@ -30,7 +30,7 @@ from backend.testing import (
 
 
 def test_health_openapi_and_no_seed_data(server, conn, actor):
-    assert expect(server.get("/api/health")) == {"status": "ok", "schema": 3, "database": "ok"}
+    assert expect(server.get("/api/health")) == {"status": "ok", "schema": 4, "database": "ok"}
     assert "/api/incidents" in expect(server.get("/openapi.json"))["paths"]
     assert "/api/incidents" in server.get("/docs").text
     client = actor("new")
@@ -349,3 +349,132 @@ def test_upgrade_existing_v2_outbox(tmp_path, monkeypatch):
     assert con.execute("PRAGMA foreign_key_check").fetchall() == []
     con.close()
     client.close()
+
+
+def test_community_feed(server, actor):
+    expect(server.get("/api/community"), 401)
+    owner, reader = actor("source"), actor("viewer")
+    first = expect(owner.post("/api/incidents", json=report(sos=True)))
+    second = expect(reader.post("/api/incidents", json=report()))
+    fields = {"id", "category", "severity", "sos", "status", "created_at", "updated_at"}
+    summaries = [{key: item[key] for key in fields} for item in (second, first)]
+    for client in (owner, reader):
+        rows = expect(client.get("/api/community"))
+        assert [{key: r[key] for key in fields} for r in rows] == summaries
+        assert set(rows[0]) == fields | {
+            "area",
+            "mine",
+            "verdict",
+            "revision",
+            "need",
+            "offers",
+            "offered",
+            "flagged",
+            "concerns",
+        }
+        assert rows[0]["mine"] != rows[1]["mine"]
+        assert expect(client.get("/api/community?view=sos")) == rows[1:]
+        assert expect(client.get("/api/community?view=resolved")) == []
+        assert expect(client.get(f"/api/community?before={second['id']}")) == rows[1:]
+    path = f"/api/incidents/{first['id']}"
+    expect(reader.get(path), 404)
+    expect(reader.delete(path), 404)
+    expect(owner.delete(path))
+    assert expect(reader.get("/api/community")) == rows[:1]
+
+
+def test_community_actions(actor):
+    a, b, c = actor("person"), actor("helper"), actor("moderator", "rescue")
+    i = expect(a.post("/api/incidents", json=report(lat=20.2961, lng=85.8245, sos=True)))
+    root = "/api/community"
+
+    def get(who):
+        return expect(who.get(root))[0]
+
+    def act(who, action, status=200, **extra):
+        return expect(
+            who.post(
+                root + "/" + str(i["id"]),
+                json={
+                    "action": action,
+                    "revision": get(who)["revision"],
+                    "updated_at": i["updated_at"],
+                    **extra,
+                },
+            ),
+            status,
+        )
+
+    near = {"y": 405, "x": 1716, "radius": 10}
+    assert expect(b.post(root + "/nearby", json=near))[0]["area"] == {"lat": 20.275, "lng": 85.825}
+    assert expect(a.post(root + "/nearby", json=near)) == []
+    assert expect(b.post(root + "/nearby", json={**near, "y": 0})) == []
+    expect(b.get(root + "?view=review"), 403)
+    act(b, "request", 403, need="supplies")
+    act(b, "offer", 409, contact_consent=True)
+    act(a, "request", need="supplies")
+    act(b, "offer", 422)
+    contacts = root + "/" + str(i["id"]) + "/contacts"
+    expect(a.post(contacts), 403)
+    expect(b.post(contacts), 403)
+    act(c, "review", verdict="verified", note="Checked independently")
+    act(a, "offer", 403, contact_consent=True)
+    act(b, "offer", contact_consent=True)
+    act(b, "offer", contact_consent=True)
+    assert get(a)["offers"] == 1 and get(b)["offered"]
+    assert expect(c.post(contacts)) == [expect(b.get("/api/me"))["email"]]
+    act(b, "retract")
+    assert expect(c.post(contacts)) == []
+    assert get(a)["offers"] == 0
+    act(b, "offer", contact_consent=True)
+    act(a, "cancel")
+    assert get(a)["offers"] == 0
+    act(b, "flag", reason="duplicate")
+    assert get(c)["concerns"] == {"duplicate": 1} and get(a)["concerns"] is None
+    review = {"verdict": "rejected", "note": "Duplicate of previous report"}
+    act(b, "review", 403, **review)
+    act(c, "review", **review)
+    assert expect(b.get(root)) == []
+    assert expect(b.post(root + "/nearby", json=near)) == []
+    assert expect(c.get(root + "?view=review"))[0]["verdict"] == "rejected"
+    assert expect(a.get("/api/incidents")) == [i]
+    expect(
+        c.post(
+            root + "/" + str(i["id"]),
+            json={
+                "action": "review",
+                "revision": expect(c.get(root + "?view=review"))[0]["revision"],
+                "updated_at": i["updated_at"],
+                "verdict": "verified",
+                "note": "Checked with reporter",
+            },
+        )
+    )
+    assert get(b)["verdict"] == "verified"
+    expect(a.patch("/api/incidents/" + str(i["id"]), json={"title": "Updated report"}))
+    assert get(b)["verdict"] == "unverified"
+    act(b, "flag", 409, reason="spam")
+
+
+def test_upgrade_existing_incident_to_community(tmp_path, monkeypatch):
+    from backend.app import db
+
+    path = tmp_path / "schema-three.db"
+    monkeypatch.setenv("AAPDA_DB", str(path))
+    monkeypatch.setenv("AAPDA_ENV", "development")
+    monkeypatch.delenv("AAPDA_ORIGIN", raising=False)
+    with monkeypatch.context() as legacy:
+        legacy.setattr(db, "MIGRATIONS", db.MIGRATIONS[:3])
+        db.migrate(path)
+        with TestClient(create_app(), headers=HEADERS) as client:
+            expect(client.post("/api/register", json=credentials("original")), 201)
+            incident = expect(client.post("/api/incidents", json=report(sos=True)))
+    with sqlite3.connect(path) as con:
+        assert con.execute("PRAGMA user_version").fetchone()[0] == 3
+    db.migrate(path)
+    db.migrate(path)
+    with TestClient(create_app(), headers=HEADERS) as client:
+        expect(client.post("/api/login", json=credentials("original")))
+        assert expect(client.get("/api/incidents")) == [incident]
+        assert expect(client.get("/api/community"))[0]["verdict"] == "unverified"
+        assert expect(client.get("/api/health"))["schema"] == 4

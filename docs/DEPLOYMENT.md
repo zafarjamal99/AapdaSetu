@@ -1,5 +1,9 @@
 # Deployment and recovery
 
+### Community rollout (schema 4)
+
+Before enabling community visibility, review disclosure of historical summaries and approximate locations, especially for sensitive reports. Back up the schema 3 store off-host, record the running image and rehearse recovery. The app applies migration 004 on startup. Deploy the reviewed backend first, confirm schema 4, then enable the matching frontend. Coordinate Vercel auto-deploy with this change. Verify an existing synthetic receipt, two citizen accounts and an independent operator. Confirm denied location works, contacts require consent and verification, and rejected reports remain in the operations queue. The schema 3 app refuses a schema 4 database. Use a compatible release or a separately validated matching snapshot with approval for any intervening data loss.
+
 ## Existing Azure for Students deployment
 
 Use the [team runbook](AZURE_DEPLOYMENT.md) and `infra/azure/operate.ps1` for the Vercel-backed VM. Keep the active store at `/srv/aapdasetu/current`. The Compose overlay below is for a separate installation and would use a different store and compete for port 8000. After deploying the reviewed image, an authorized operator can run `sudo docker exec aapdasetu-api python -m backend.manage check-deployment --require-providers` on the VM.
@@ -25,7 +29,7 @@ docker compose exec -T app python -m backend.manage check-deployment
 
 Keep `COMPOSE_FILE` set for subsequent Compose commands in this shell. The deployment check runs locally inside the app container. It checks the shell files, existing SQLite tables, write-lock availability, schema version and verified CPU model loading. It never migrates a database. Invalid configured provider origins fail the check. Add `--require-providers` to require all three origins. A configured URL does not establish connectivity or approval.
 
-Verify HTTPS externally at `/api/health` (schema 3), then register a synthetic account and submit a test incident. Check that a different citizen cannot read it. Restart the app with `docker compose restart app`, wait for health and confirm the same record is present after login. Test weather, flood context and road routing separately with approved sample coordinates. Keep disabled features marked unavailable. Confirm the snapshot and restore procedure below before accepting any data.
+Verify HTTPS externally at `/api/health` (schema 4), then register a synthetic account and submit a test incident. Check that a different citizen cannot read it. Restart the app with `docker compose restart app`, wait for health and confirm the same record is present after login. Test weather, flood context and road routing separately with approved sample coordinates. Keep disabled features marked unavailable. Confirm the snapshot and restore procedure below before accepting any data.
 
 ## One Windows workstation
 

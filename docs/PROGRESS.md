@@ -1,5 +1,11 @@
 # Progress · 14 December 2026
 
+## Community maps, alerts, assistance and review
+
+Incidents → Community reports & SOS includes grid areas, opt-in in-app alerts, volunteer requests with consent and operator moderation. Full incident access remains restricted. Review historical disclosure before rollout. Follow docs/DEPLOYMENT.md for migration 004 and coordinated release. No production changes made.
+
+Isolated checks passed for 58 Python tests (including schema 3 upgrade), 11 frontend tests, lint, type checking, build and 18 browser scenarios including three accounts, mobile layout, permission denial, review, contact access and withdrawal. Alerts poll while open and do not notify emergency services. No live rollout, load test or independent privacy review.
+
 ## Azure branch integration · 24 December 2026
 
 Based on main b3a1069, including the latest Azure verification report. Retained the Vercel rewrite, Azure operator scripts, per-spec browser isolation, extended tests and failure artifacts. Applied the readiness CLI, registration assertion and OpenCV migration. Removed the Pillow audit exclusion. No live data or infrastructure changes.
